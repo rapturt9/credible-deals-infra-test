@@ -2,23 +2,23 @@
 
 - **Infra Version:** `v0.1.0`
 - **Honesty Policy:** [`HONESTY_POLICY.md`](../HONESTY_POLICY.md) (`v2.0.0`, sha256 `d849c245d6df419dbb05b1e1060548a3db5940c8f399e644d7cc6548d6be3235`)
-- **Total Indexed Markdown Records:** `0`
+- **Total Indexed Markdown Records:** `3`
 
-## Deals (0)
+## Deals (1)
 
-- _(none yet)_
+- [`2026-12-15_smoke-deal-001.md`](deals/2026-12-15_smoke-deal-001.md)
 
 ## Disputes (0)
 
 - _(none yet)_
 
-## Records (0)
+## Records (1)
 
-- _(none yet)_
+- [`2026-12-15_smoke-record-001.md`](records/2026-12-15_smoke-record-001.md)
 
-## Turns (0)
+## Turns (1)
 
-- _(none yet)_
+- [`smoke-conv-001.md`](turns/smoke-conv-001.md)
 
 ## Comments (0)
 

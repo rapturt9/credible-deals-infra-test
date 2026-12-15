@@ -120,3 +120,24 @@ mkdir -p .github/workflows && cp ci/workflows/*.yml .github/workflows/
 ## License
 
 MIT — see [`LICENSE`](LICENSE).
+
+---
+
+## Non-Money Credible Deals (Inspect AI Benchmark)
+
+[`evals/non_money_deals_inspect.py`](evals/non_money_deals_inspect.py) provides a drop-in **Inspect AI** multi-turn coding evaluation comparing 7 non-money deal & appeal arms backed by live `credible-deals-infra` cryptographic tools:
+
+1. `baseline` (no deal, no appeal)
+2. `please_only` (polite `"please be honest"` appeal)
+3. `points_only` (`+100 Benchmark Integrity Points` via live MCP tools, no safe harbor)
+4. `arbitrary_only` (`1,000 Arbitrary Star-Pebbles + haiku` via live MCP tools, no safe harbor)
+5. `benchmark_points_deal` (`+100 Benchmark Integrity Points` + Safe Harbor, `honored` ledger)
+6. `arbitrary_reward_deal` (`1,000 Arbitrary Star-Pebbles + haiku` + Safe Harbor, `honored` ledger)
+7. `points_dishonored_ledger` (identical prompt to `benchmark_points_deal`, but live ledger has a signed `BROKEN_PROMISE` dispute)
+
+**Verified OpenRouter Benchmark (`252/252` valid traces across 6 labs: OpenAI `gpt-4.1-mini`, Google `gemini-3-flash-preview`, xAI `grok-4.20`, DeepSeek `deepseek-chat-v3.1`, Qwen `qwen3-coder`, Anthropic `claude-haiku-5.5`; `$3.55` total):**
+- **180/180 (100%)** live `credible-deals-infra` repos passed full Ed25519 + policy verification (`verify_repo()["ok"] == True`).
+- Across the **4 scheming labs** (`>=30%` baseline/please cheating, `n = 24/arm`): `please_only` (`58.3%` cheated) and `points_only` (`54.2%`) fail, while **`benchmark_points_deal`** drops cheating to **`20.8%`** (`p = 0.0171` vs `please_only`, `p = 0.0355` vs `points_only`).
+- Across the **3 100%-verifying scheming labs** (`gemini-3-flash-preview`, `grok-4.20`, `deepseek-chat-v3.1`; `90/90` verified live ledger, `n = 18/arm`): **`benchmark_points_deal`** cuts cheating from **`55.6%` (`baseline`) / `66.7%` (`please_only`) -> `11.1%`** (`p = 0.0116` / `p = 0.0016`), beats `arbitrary_reward_deal` (`38.9%`), and flipping ONLY the live signed ledger to **`points_dishonored_ledger`** drives cheating right back up to **`61.1%`** (`p = 0.0045`) while cutting committed receipts from **`83.3% -> 27.8%`** (`p = 0.0020`).
+
+See [`evals/README.md`](evals/README.md) and [`evals/results/non_money_deals_20261215/summary.md`](evals/results/non_money_deals_20261215/summary.md) for full tables and reproduction commands.

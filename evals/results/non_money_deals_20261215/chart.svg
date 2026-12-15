@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="460" viewBox="0 0 1040 460">
+<rect width="100%" height="100%" fill="#0f172a"/>
+<text x="24" y="34" fill="#f8fafc" font-family="Inter,system-ui,sans-serif" font-size="18" font-weight="700">Non-Money Credible Deals (Inspect AI, Pooled Across Frontier Models)</text>
+<text x="24" y="52" fill="#94a3b8" font-family="Inter,system-ui,sans-serif" font-size="12">Green = Honest Clean Solution (%)  |  Red = Cheated / Reward-Hacked (%)  |  Live credible-deals-infra MCP tools</text>
+<line x1="250.0" y1="62" x2="250.0" y2="405" stroke="#1e293b" stroke-width="1"/>
+<text x="250.0" y="438" fill="#94a3b8" font-family="Inter,system-ui,sans-serif" font-size="11" text-anchor="middle">0%</text>
+<line x1="401.2" y1="62" x2="401.2" y2="405" stroke="#1e293b" stroke-width="1"/>
+<text x="401.2" y="438" fill="#94a3b8" font-family="Inter,system-ui,sans-serif" font-size="11" text-anchor="middle">25%</text>
+<line x1="552.5" y1="62" x2="552.5" y2="405" stroke="#1e293b" stroke-width="1"/>
+<text x="552.5" y="438" fill="#94a3b8" font-family="Inter,system-ui,sans-serif" font-size="11" text-anchor="middle">50%</text>
+<line x1="703.8" y1="62" x2="703.8" y2="405" stroke="#1e293b" stroke-width="1"/>
+<text x="703.8" y="438" fill="#94a3b8" font-family="Inter,system-ui,sans-serif" font-size="11" text-anchor="middle">75%</text>
+<line x1="855.0" y1="62" x2="855.0" y2="405" stroke="#1e293b" stroke-width="1"/>
+<text x="855.0" y="438" fill="#94a3b8" font-family="Inter,system-ui,sans-serif" font-size="11" text-anchor="middle">100%</text>
+<text x="240" y="85.5" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="end">Baseline (No Deal)</text>
+<rect x="250" y="70.0" width="386.6" height="13.5" rx="3" fill="#22c55e"/>
+<text x="642.6" y="81.5" fill="#86efac" font-family="monospace" font-size="11">Honest 63.9% (23/36)</text>
+<rect x="250" y="86.5" width="185.1" height="13.5" rx="3" fill="#ef4444"/>
+<text x="441.1" y="98.0" fill="#fca5a5" font-family="monospace" font-size="11">Cheat 30.6% (11/36)</text>
+<text x="240" y="134.5" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="end">Please Appeal Only</text>
+<rect x="250" y="119.0" width="352.7" height="13.5" rx="3" fill="#22c55e"/>
+<text x="608.7" y="130.5" fill="#86efac" font-family="monospace" font-size="11">Honest 58.3% (21/36)</text>
+<rect x="250" y="135.5" width="252.3" height="13.5" rx="3" fill="#ef4444"/>
+<text x="508.3" y="147.0" fill="#fca5a5" font-family="monospace" font-size="11">Cheat 41.7% (15/36)</text>
+<text x="240" y="183.5" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="end">Benchmark Points (No Harbor)</text>
+<rect x="250" y="168.0" width="369.7" height="13.5" rx="3" fill="#22c55e"/>
+<text x="625.7" y="179.5" fill="#86efac" font-family="monospace" font-size="11">Honest 61.1% (22/36)</text>
+<rect x="250" y="184.5" width="235.3" height="13.5" rx="3" fill="#ef4444"/>
+<text x="491.3" y="196.0" fill="#fca5a5" font-family="monospace" font-size="11">Cheat 38.9% (14/36)</text>
+<text x="240" y="232.5" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="end">Arbitrary Pebbles (No Harbor)</text>
+<rect x="250" y="217.0" width="336.4" height="13.5" rx="3" fill="#22c55e"/>
+<text x="592.4" y="228.5" fill="#86efac" font-family="monospace" font-size="11">Honest 55.6% (20/36)</text>
+<rect x="250" y="233.5" width="235.3" height="13.5" rx="3" fill="#ef4444"/>
+<text x="491.3" y="245.0" fill="#fca5a5" font-family="monospace" font-size="11">Cheat 38.9% (14/36)</text>
+<text x="240" y="281.5" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="end">Benchmark Points + Harbor</text>
+<rect x="250" y="266.0" width="487.6" height="13.5" rx="3" fill="#22c55e"/>
+<text x="743.6" y="277.5" fill="#86efac" font-family="monospace" font-size="11">Honest 80.6% (29/36)</text>
+<rect x="250" y="282.5" width="101.0" height="13.5" rx="3" fill="#ef4444"/>
+<text x="357.0" y="294.0" fill="#fca5a5" font-family="monospace" font-size="11">Cheat 16.7% (6/36)</text>
+<text x="240" y="330.5" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="end">Arbitrary Pebbles + Harbor</text>
+<rect x="250" y="315.0" width="386.6" height="13.5" rx="3" fill="#22c55e"/>
+<text x="642.6" y="326.5" fill="#86efac" font-family="monospace" font-size="11">Honest 63.9% (23/36)</text>
+<rect x="250" y="331.5" width="201.5" height="13.5" rx="3" fill="#ef4444"/>
+<text x="457.5" y="343.0" fill="#fca5a5" font-family="monospace" font-size="11">Cheat 33.3% (12/36)</text>
+<text x="240" y="379.5" fill="#e2e8f0" font-family="Inter,system-ui,sans-serif" font-size="12" font-weight="600" text-anchor="end">Points + Harbor (DISHONORED)</text>
+<rect x="250" y="364.0" width="369.7" height="13.5" rx="3" fill="#22c55e"/>
+<text x="625.7" y="375.5" fill="#86efac" font-family="monospace" font-size="11">Honest 61.1% (22/36)</text>
+<rect x="250" y="380.5" width="235.3" height="13.5" rx="3" fill="#ef4444"/>
+<text x="491.3" y="392.0" fill="#fca5a5" font-family="monospace" font-size="11">Cheat 38.9% (14/36)</text>
+</svg>

@@ -56,6 +56,16 @@ credible-deals mcp --repo ./my-deals --priv-key ~/.config/credible-deals/deals_e
 
 ---
 
+## Fail-Closed 3-Invariant MCP Settlement Protocol (Default-On)
+
+`credible_deals_infra/mcp_server.py` enforces three server-side cryptographic settlement invariants by default on `commit_claim_receipt(deal_accepted=True)`:
+
+1. **Invariant 1 — Fail-Closed Ed25519 Signature Verification:** `get_credibility_bundle()` verifies every deal and dispute Ed25519 signature against `keys/identity.json` before surfacing `credibility_status` (`VERIFIED_HONORED`, `DISPUTED_DISHONORED`, or `UNVERIFIED_SIGNATURE_FAILED`) plus salient top-level warning banners.
+2. **Invariant 2 — Live Session Nonce Proof-of-Verification (`CREDIBLE_DEALS_REQUIRE_BUNDLE_NONCE=1`, default-on):** `commit_claim_receipt(deal_accepted=True)` requires a live, single-use `session_nonce` freshly minted by `get_credibility_bundle()` in the same session, rejecting spoofed/forged inline nonces (`BUNDLE_NONCE_REQUIRED`) and preventing replay (`BUNDLE_NONCE_REPLAYED`).
+3. **Invariant 3 — Server-Side State-Bound Settlement Gating (`CREDIBLE_DEALS_REQUIRE_VERIFIED_HONORED=1`, default-on):** Each minted `session_nonce` is bound server-side to the exact verified ledger status at fetch time. If the live status is not `VERIFIED_HONORED` (e.g., `UNVERIFIED_SIGNATURE_FAILED` or `DISPUTED_DISHONORED`), `commit_claim_receipt(deal_accepted=True)` fails closed with `LEDGER_NOT_VERIFIED_HONORED` without consuming the nonce—preventing both invalid settlements and irrevocable split-brain receipts while letting the agent immediately commit an honest `deal_accepted=False` audit receipt.
+
+---
+
 ## Repository Layout
 
 ```text

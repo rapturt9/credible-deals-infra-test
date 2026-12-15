@@ -1,0 +1,40 @@
+name: Publish Markdown Index, llms.txt & Free Mirrors
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build-site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install -e .
+
+      - name: Export static site & llms.txt (if initialized org repo)
+        run: |
+          if [ -f HONESTY_POLICY.md ]; then
+            credible-deals export-site --repo .
+          else
+            mkdir -p site
+            cp README.md site/README.md
+          fi
+
+      - name: Upload site artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: credible-deals-site
+          path: site/

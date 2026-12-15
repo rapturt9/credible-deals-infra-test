@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "credible-deals": {
+      "command": "credible-deals",
+      "args": ["mcp", "--repo", "/absolute/path/to/your-deals-repo"],
+      "env": {
+        "DEALS_ED25519_PRIV_PATH": "/absolute/path/to/deals_ed25519.pem"
+      }
+    }
+  }
+}

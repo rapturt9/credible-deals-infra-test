@@ -1,0 +1,81 @@
+name: Verify Cryptographic History & Free Anchor
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout with full git history & LFS
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install package & dev test deps (isolated empty HOME check)
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run full pytest suite (incl. tamper & overwrite-rejection tests)
+        env:
+          HOME: ${{ runner.temp }}/empty-home
+        run: |
+          mkdir -p "$HOME"
+          pytest -v
+
+      - name: Enforce append-only history/ and ledger/ on git commits
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        run: |
+          python3 - <<'PY'
+          import os, subprocess, sys
+          from pathlib import Path
+          from credible_deals_infra import history
+          base = os.environ.get("GITHUB_BASE_REF")
+          if base:
+              base_ref = f"origin/{base}"
+          else:
+              chk = subprocess.run(["git", "rev-parse", "--verify", "HEAD~1"], capture_output=True)
+              base_ref = "HEAD~1" if chk.returncode == 0 else "HEAD"
+          ok, errs = history.check_git_history_append_only(Path("."), base_ref=base_ref)
+          if not ok:
+              for e in errs:
+                  print("ERROR:", e, file=sys.stderr)
+              sys.exit(1)
+          print(f"Append-only history/ & ledger/ verified against {base_ref}.")
+          PY
+
+      - name: Verify repo cryptography if initialized with keys/deals_ed25519.pub
+        run: |
+          if [ -f keys/deals_ed25519.pub ] && [ -f HONESTY_POLICY.md ]; then
+            credible-deals verify --repo . --all
+          else
+            echo "Template/package repo without org instance key; clean-clone smoke test already executed by pytest."
+          fi
+
+      - name: Zero-cost commit anchor (OpenTimestamps BTC + FreeTSA RFC 3161)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          mkdir -p /tmp/commit-anchor
+          COMMIT_SHA=$(git rev-parse HEAD)
+          credible-deals anchor "$COMMIT_SHA" --repo /tmp/commit-anchor --anchor-id "commit-${COMMIT_SHA:0:12}" --free --no-rekor
+          ls -la /tmp/commit-anchor/proofs/anchors/
+
+      - name: Upload free cryptographic anchor artifact (.ots + .tsr + .anchor.json)
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        uses: actions/upload-artifact@v4
+        with:
+          name: commit-free-anchor-${{ github.sha }}
+          path: /tmp/commit-anchor/proofs/anchors/

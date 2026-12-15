@@ -1,0 +1,49 @@
+name: Immutable Release & GitHub Build Provenance Attestation
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install & build sdist + wheel
+        run: |
+          pip install build -e ".[dev]"
+          pytest -v
+          python -m build
+
+      - name: Anchor release tarball with $0 OpenTimestamps BTC + FreeTSA RFC 3161
+        run: |
+          mkdir -p release-proofs
+          sha256sum dist/* > release-proofs/SHA256SUMS.txt
+          credible-deals anchor release-proofs/SHA256SUMS.txt --repo release-proofs --anchor-id "release-${GITHUB_REF_NAME}" --free --no-rekor
+
+      - name: Attest build provenance via Sigstore / GitHub OIDC ($0)
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "dist/*"
+
+      - name: Create GitHub Release with proofs
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/*
+            release-proofs/SHA256SUMS.txt
+            release-proofs/proofs/anchors/*

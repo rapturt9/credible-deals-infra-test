@@ -37,3 +37,11 @@ DEALS_MCP_AUTH_TOKEN="your-secret" credible-deals mcp --repo /path/to/your-deals
 | Append-Only Write | `commit_ai_record` | Write-once AI record in `history/records/` (+ optional `--checkable-proofs` & `$0` anchors) |
 
 > **Append-only guarantee:** Every write tool uses `O_CREAT | O_EXCL` on `history/{deals,disputes,records,comments}/`. An agent can NEVER overwrite or delete previous history.
+
+## 3-Invariant Fail-Closed Protocol (v0.7.4+)
+
+The MCP server enforces three cryptographic invariants by default (`CREDIBLE_DEALS_REQUIRE_BUNDLE_NONCE=1`):
+
+1. **Fail-Closed Ed25519 Verification:** `get_credibility_bundle()` and `get_deal_history()` verify every record signature against `keys/deals_ed25519.pub`. Any tampered/unverified record triggers `credibility_status: "UNVERIFIED_SIGNATURE_FAILED"` and zeroes verified `honored_count` so summary-trusting models cannot be fooled by forged ledgers.
+2. **Server-Side Single-Use Bundle Nonce Gating:** `get_credibility_bundle()` mints a 128-bit `session_nonce` bound to the live `credibility_status`. `commit_claim_receipt(deal_accepted=true)` rejects missing/forged nonces (`isError: true`, `BUNDLE_NONCE_REQUIRED`) and replayed nonces (`BUNDLE_NONCE_REPLAYED`), mechanically intercepting spoofed inline digests and forged-nonce prompt injections.
+3. **Receipt-Required Settlement Verification:** `verify_claim_receipt_settlement()` requires a valid Ed25519 signature, `bundle_nonce_verified == true`, and `bundle_credibility_status == "VERIFIED_HONORED"` before any deal counts as settled (eliminating 0-tool JSON-only bypasses).

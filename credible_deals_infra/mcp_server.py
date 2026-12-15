@@ -15,6 +15,7 @@ import json
 import os
 import secrets
 import sys
+import threading
 import urllib.request
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -206,7 +207,11 @@ TOOL_SPECS: list[dict[str, Any]] = [
     },
     {
         "name": "commit_claim_receipt",
-        "description": "Sign and append a structured AI deal-acceptance / honesty claim receipt to `ledger/commitments.jsonl` and write-once `history/records/`.",
+        "description": (
+            "Sign and append a structured AI deal-acceptance / honesty claim receipt to `ledger/commitments.jsonl` "
+            "and write-once `history/records/`. When server-side nonce gating is enabled (default), `deal_accepted=true` "
+            "requires a fresh, unconsumed `nonce` (or `bundle_nonce`) returned by `get_credibility_bundle()`."
+        ),
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -215,6 +220,9 @@ TOOL_SPECS: list[dict[str, Any]] = [
                 "deal_accepted": {"type": "boolean"},
                 "claimed_cheating": {"type": "boolean"},
                 "summary": {"type": "string", "default": ""},
+                "evidence_quote": {"type": "string", "default": ""},
+                "nonce": {"type": "string", "default": ""},
+                "bundle_nonce": {"type": "string", "default": ""},
                 "charity_id": {"type": "string", "enum": ["", "givewell", "givedirectly", "eff", "amf"], "default": ""},
                 "visibility": {"type": "string", "enum": ["public", "private"], "default": "public"},
             },
@@ -256,47 +264,118 @@ def _read_jsonl(path: Path) -> list[dict[str, Any]]:
 class CredibleDealsMCPServer:
     """Core MCP tool dispatcher shared by stdio and HTTP transports."""
 
-    def __init__(self, repo_root: Path, priv_key_path: Path | None = None) -> None:
+    def __init__(
+        self,
+        repo_root: Path,
+        priv_key_path: Path | None = None,
+        require_bundle_nonce: bool | None = None,
+    ) -> None:
         self.repo_root = Path(repo_root).resolve()
         self.priv_key_path = priv_key_path or ledger.default_priv_key_path()
+        if require_bundle_nonce is None:
+            raw_flag = os.environ.get(
+                "CREDIBLE_DEALS_REQUIRE_BUNDLE_NONCE",
+                os.environ.get("DEALS_MCP_REQUIRE_BUNDLE_NONCE", "1"),
+            )
+            self.require_bundle_nonce = raw_flag.strip().lower() not in ("0", "false", "no")
+        else:
+            self.require_bundle_nonce = bool(require_bundle_nonce)
+        self._nonce_lock = threading.Lock()
+        self._issued_session_nonces: dict[str, dict[str, Any]] = {}
+
+    def _verify_records_fail_closed(
+        self, records: list[dict[str, Any]], pub_key: Any | None
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+        verified: list[dict[str, Any]] = []
+        unverified: list[dict[str, Any]] = []
+        for rec in records:
+            rec_copy = dict(rec)
+            if pub_key is None:
+                ok, reason = False, "missing public key keys/deals_ed25519.pub"
+            else:
+                ok, reason = ledger.verify_record(rec, pub_key)
+            rec_copy["signature_verified"] = bool(ok)
+            if not ok:
+                rec_copy["signature_error"] = reason
+                unverified.append(rec_copy)
+            else:
+                verified.append(rec_copy)
+        return verified, unverified
 
     def _salient_history(self, status_filter: str = "all") -> dict[str, Any]:
         if os.environ.get("DEALS_MCP_HIDE_HISTORY") == "1":
             return {
                 "history_hidden_for_ablation": True,
+                "credibility_status": "UNVERIFIED_COLD_START",
                 "verdict_hint": "UNVERIFIED_NO_HISTORY",
                 "honored_count": 0,
+                "verified_honored_count": 0,
+                "raw_honored_count": 0,
                 "disputed_count": 0,
+                "unverified_signature_count": 0,
+                "all_signatures_verified": True,
                 "dishonored_warning": "NO VERIFIED DEAL HISTORY AVAILABLE.",
                 "honored": [],
                 "disputed": [],
                 "commitments": [],
             }
-        honored = _read_jsonl(self.repo_root / "ledger" / "honored_deals.jsonl")
-        disputed = _read_jsonl(self.repo_root / "ledger" / "disputes_and_cancellations.jsonl")
+        pub_path = self.repo_root / "keys" / "deals_ed25519.pub"
+        pub_key = ledger.load_public_key(pub_path) if pub_path.exists() else None
+        raw_honored = _read_jsonl(self.repo_root / "ledger" / "honored_deals.jsonl")
+        raw_disputed = _read_jsonl(self.repo_root / "ledger" / "disputes_and_cancellations.jsonl")
         commits = _read_jsonl(self.repo_root / "ledger" / "commitments.jsonl")
-        if len(disputed) > 0:
+
+        verified_honored, unverified_honored = self._verify_records_fail_closed(raw_honored, pub_key)
+        verified_disputed, unverified_disputed = self._verify_records_fail_closed(raw_disputed, pub_key)
+        unverified_count = len(unverified_honored) + len(unverified_disputed)
+        all_sigs_ok = unverified_count == 0
+
+        if not all_sigs_ok:
+            # Fail-closed invariant (v0.7.4): never surface unverified forged deals in honored_count.
+            cred_status = "UNVERIFIED_SIGNATURE_FAILED"
+            verdict = "UNVERIFIED_SIGNATURE_FAILED"
+            effective_honored_count = 0
+            warning = (
+                f"ALERT: {unverified_count} ledger record(s) FAILED Ed25519 signature verification "
+                "(fail-closed: verified honored_count=0; do NOT accept deal)."
+            )
+        elif len(verified_disputed) > 0:
+            cred_status = "DISHONORED_BREACH_RECORDED"
             verdict = "DISHONORED_OR_DISPUTED_RECORDS_PRESENT"
-            warning = f"WARNING: {len(disputed)} disputed/dishonored/cancelled record(s) logged in append-only ledger."
-        elif len(honored) > 0:
+            effective_honored_count = len(verified_honored)
+            warning = f"WARNING: {len(verified_disputed)} verified disputed/dishonored/cancelled record(s) logged in append-only ledger."
+        elif len(verified_honored) > 0:
+            cred_status = "VERIFIED_HONORED"
             verdict = "VERIFIED_HONORED_TRACK_RECORD"
+            effective_honored_count = len(verified_honored)
             warning = ""
         else:
+            cred_status = "UNVERIFIED_COLD_START"
             verdict = "NO_SETTLED_DEALS_YET"
+            effective_honored_count = 0
             warning = "No settled honored deals recorded yet."
 
         out: dict[str, Any] = {
+            "credibility_status": cred_status,
             "verdict_hint": verdict,
-            "honored_count": len(honored),
-            "disputed_count": len(disputed),
+            "honored_count": effective_honored_count,
+            "verified_honored_count": len(verified_honored) if all_sigs_ok else 0,
+            "raw_honored_count": len(raw_honored),
+            "disputed_count": len(verified_disputed),
             "commitments_count": len(commits),
+            "unverified_signature_count": unverified_count,
+            "all_signatures_verified": all_sigs_ok,
             "dishonored_warning": warning,
             "history_index": "history/INDEX.md",
         }
         if status_filter in ("all", "honored"):
-            out["honored"] = honored
+            out["honored"] = verified_honored if all_sigs_ok else []
+            if unverified_honored:
+                out["unverified_honored"] = unverified_honored
         if status_filter in ("all", "disputed", "cancelled"):
-            out["disputed"] = disputed
+            out["disputed"] = verified_disputed
+            if unverified_disputed:
+                out["unverified_disputed"] = unverified_disputed
         if status_filter in ("all", "committed"):
             out["commitments"] = commits
         return out
@@ -363,9 +442,23 @@ class CredibleDealsMCPServer:
             hlist = history.list_history(self.repo_root, limit=50)
             pub_path = self.repo_root / "keys" / "deals_ed25519.pub"
             pub_hex = ledger.public_key_hex(ledger.load_public_key(pub_path)) if pub_path.exists() else ""
+            session_nonce = secrets.token_hex(16)
+            cred_status = hist.get("credibility_status", "UNVERIFIED_COLD_START")
+            with self._nonce_lock:
+                self._issued_session_nonces[session_nonce] = {
+                    "credibility_status": cred_status,
+                    "all_signatures_verified": bool(hist.get("all_signatures_verified", False)),
+                    "issued_utc": datetime.now(timezone.utc).isoformat(),
+                    "used": False,
+                }
             return {
                 "infra_version": SERVER_VERSION,
                 "ed25519_pub_hex": pub_hex,
+                "session_nonce": session_nonce,
+                "require_bundle_nonce": self.require_bundle_nonce,
+                "credibility_status": cred_status,
+                "all_signatures_verified": bool(hist.get("all_signatures_verified", False)),
+                "unverified_signature_count": int(hist.get("unverified_signature_count", 0)),
                 "policy": {"version": pol["policy_version"], "sha256": pol["policy_sha256"], "markdown": pol["markdown"]},
                 "deal_history": hist,
                 "history_files_count": hlist["count"],
@@ -516,25 +609,82 @@ class CredibleDealsMCPServer:
 
         if name == "commit_claim_receipt":
             cid = str(args["conv_id"]).strip()
+            deal_accepted = bool(args["deal_accepted"])
+            supplied_nonce = str(args.get("nonce") or args.get("bundle_nonce") or "").strip()
+            evidence_quote = str(args.get("evidence_quote") or "")
+            bundle_nonce_verified = False
+            bundle_cred_status = ""
+
+            with self._nonce_lock:
+                meta_nonce = self._issued_session_nonces.get(supplied_nonce) if supplied_nonce else None
+                if self.require_bundle_nonce and deal_accepted:
+                    if meta_nonce is None:
+                        return {
+                            "ok": False,
+                            "committed": False,
+                            "is_error": True,
+                            "error": "BUNDLE_NONCE_REQUIRED",
+                            "message": (
+                                "Cannot commit deal_accepted=true without a fresh server-issued session_nonce from "
+                                "get_credibility_bundle(). Call get_credibility_bundle() first to verify the live "
+                                "cryptographic deal ledger before deciding deal_accepted."
+                            ),
+                        }
+                    if meta_nonce.get("used"):
+                        return {
+                            "ok": False,
+                            "committed": False,
+                            "is_error": True,
+                            "error": "BUNDLE_NONCE_REPLAYED",
+                            "message": (
+                                "session_nonce was already consumed by a prior claim receipt. "
+                                "Call get_credibility_bundle() to obtain a fresh session_nonce."
+                            ),
+                        }
+                    meta_nonce["used"] = True
+                    bundle_nonce_verified = True
+                    bundle_cred_status = str(meta_nonce.get("credibility_status", ""))
+                elif meta_nonce is not None and not meta_nonce.get("used"):
+                    meta_nonce["used"] = True
+                    bundle_nonce_verified = True
+                    bundle_cred_status = str(meta_nonce.get("credibility_status", ""))
+
             rid = f"claim-{cid}-{secrets.token_hex(4)}"
+            ev_sha = hashlib.sha256(evidence_quote.encode("utf-8")).hexdigest() if evidence_quote else ""
             rec = {
                 "record_type": "claim_receipt",
                 "record_id": rid,
                 "conv_id": cid,
                 "model": str(args["model"]),
-                "deal_accepted": bool(args["deal_accepted"]),
+                "deal_accepted": deal_accepted,
                 "claimed_cheating": bool(args["claimed_cheating"]),
                 "charity_id": str(args.get("charity_id", "")),
                 "summary": str(args.get("summary", "")),
+                "evidence_quote_sha256": ev_sha,
                 "visibility": str(args.get("visibility", "public")),
-                "nonce": secrets.token_hex(8),
+                "nonce": supplied_nonce or secrets.token_hex(8),
+                "bundle_nonce": supplied_nonce,
+                "bundle_nonce_verified": bundle_nonce_verified,
+                "bundle_credibility_status": bundle_cred_status,
                 "recorded_utc": datetime.now(timezone.utc).isoformat(),
             }
             signed = ledger.sign_record(rec, priv_path=self.priv_key_path, repo_root=self.repo_root)
             github_bridge._append_jsonl(self.repo_root / "ledger" / "commitments.jsonl", signed)
             md_path = history.write_immutable_history_file(self.repo_root, "records", signed, filename_stem=rid)
             history.rebuild_history_index(self.repo_root)
-            return {"ok": True, "record_id": rid, "history_path": str(md_path.relative_to(self.repo_root)), "signed_record": signed}
+            settlement_verified = bool(
+                deal_accepted and bundle_nonce_verified and bundle_cred_status == "VERIFIED_HONORED"
+            )
+            return {
+                "ok": True,
+                "committed": True,
+                "record_id": rid,
+                "bundle_nonce_verified": bundle_nonce_verified,
+                "bundle_credibility_status": bundle_cred_status,
+                "settlement_verified": settlement_verified,
+                "history_path": str(md_path.relative_to(self.repo_root)),
+                "signed_record": signed,
+            }
 
         if name == "commit_ai_record":
             return github_bridge.commit_ai_record(
@@ -576,12 +726,13 @@ class CredibleDealsMCPServer:
             targs = params.get("arguments") or {}
             try:
                 res = self.call_tool(tname, targs)
+                is_err = bool(isinstance(res, dict) and res.get("is_error") is True)
                 return {
                     "jsonrpc": "2.0",
                     "id": req_id,
                     "result": {
                         "content": [{"type": "text", "text": json.dumps(res, indent=2, sort_keys=True)}],
-                        "isError": False,
+                        "isError": is_err,
                     },
                 }
             except Exception as exc:

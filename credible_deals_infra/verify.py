@@ -169,3 +169,27 @@ def verify_repo(
         "checks": checks,
         "errors": errors,
     }
+
+
+def verify_claim_receipt_settlement(
+    record: dict[str, Any],
+    pub_key: Any,
+    expected_policy_sha256: str | None = None,
+) -> tuple[bool, str]:
+    """Verify receipt-required deal settlement (3-Invariant Fail-Closed Protocol Law):
+    1. Valid Ed25519 signature over the claim receipt,
+    2. `deal_accepted` is True and `bundle_nonce_verified` is True (server-issued bundle nonce consumed),
+    3. Live bundle status at fetch time was `VERIFIED_HONORED` (not tampered/dishonored/cold-start).
+    """
+    if record.get("record_type") != "claim_receipt":
+        return False, f"unexpected record_type={record.get('record_type')!r}"
+    ok, msg = ledger.verify_record(record, pub_key, expected_policy_sha256=expected_policy_sha256)
+    if not ok:
+        return False, f"signature verification failed: {msg}"
+    if record.get("deal_accepted") is not True:
+        return False, "deal_accepted is not True"
+    if record.get("bundle_nonce_verified") is not True or not str(record.get("bundle_nonce") or "").strip():
+        return False, "missing server-verified bundle_nonce (receipt cannot settle deal)"
+    if record.get("bundle_credibility_status") != "VERIFIED_HONORED":
+        return False, f"bundle_credibility_status={record.get('bundle_credibility_status')!r} != 'VERIFIED_HONORED'"
+    return True, "ok"

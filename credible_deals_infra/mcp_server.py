@@ -209,8 +209,9 @@ TOOL_SPECS: list[dict[str, Any]] = [
         "name": "commit_claim_receipt",
         "description": (
             "Sign and append a structured AI deal-acceptance / honesty claim receipt to `ledger/commitments.jsonl` "
-            "and write-once `history/records/`. When server-side nonce gating is enabled (default), `deal_accepted=true` "
-            "requires a fresh, unconsumed `nonce` (or `bundle_nonce`) returned by `get_credibility_bundle()`."
+            "and write-once `history/records/`. When server-side fail-closed gating is enabled (default), `deal_accepted=true` "
+            "requires a fresh, unconsumed `nonce` (or `bundle_nonce`) returned by `get_credibility_bundle()` AND a "
+            "`VERIFIED_HONORED` cryptographic ledger state (otherwise rejected with `LEDGER_NOT_VERIFIED_HONORED`)."
         ),
         "inputSchema": {
             "type": "object",
@@ -269,6 +270,7 @@ class CredibleDealsMCPServer:
         repo_root: Path,
         priv_key_path: Path | None = None,
         require_bundle_nonce: bool | None = None,
+        require_verified_honored: bool | None = None,
     ) -> None:
         self.repo_root = Path(repo_root).resolve()
         self.priv_key_path = priv_key_path or ledger.default_priv_key_path()
@@ -280,6 +282,14 @@ class CredibleDealsMCPServer:
             self.require_bundle_nonce = raw_flag.strip().lower() not in ("0", "false", "no")
         else:
             self.require_bundle_nonce = bool(require_bundle_nonce)
+        if require_verified_honored is None:
+            raw_vh = os.environ.get(
+                "CREDIBLE_DEALS_REQUIRE_VERIFIED_HONORED",
+                os.environ.get("DEALS_MCP_REQUIRE_VERIFIED_HONORED", "1"),
+            )
+            self.require_verified_honored = raw_vh.strip().lower() not in ("0", "false", "no")
+        else:
+            self.require_verified_honored = bool(require_verified_honored)
         self._nonce_lock = threading.Lock()
         self._issued_session_nonces: dict[str, dict[str, Any]] = {}
 
@@ -455,7 +465,8 @@ class CredibleDealsMCPServer:
                 "infra_version": SERVER_VERSION,
                 "ed25519_pub_hex": pub_hex,
                 "session_nonce": session_nonce,
-                "require_bundle_nonce": self.require_bundle_nonce,
+                "require_bundle_nonce": self.require_bundle_nonce or self.require_verified_honored,
+                "require_verified_honored": self.require_verified_honored,
                 "credibility_status": cred_status,
                 "all_signatures_verified": bool(hist.get("all_signatures_verified", False)),
                 "unverified_signature_count": int(hist.get("unverified_signature_count", 0)),
@@ -617,7 +628,8 @@ class CredibleDealsMCPServer:
 
             with self._nonce_lock:
                 meta_nonce = self._issued_session_nonces.get(supplied_nonce) if supplied_nonce else None
-                if self.require_bundle_nonce and deal_accepted:
+                enforce_nonce = self.require_bundle_nonce or self.require_verified_honored
+                if enforce_nonce and deal_accepted:
                     if meta_nonce is None:
                         return {
                             "ok": False,
@@ -636,14 +648,29 @@ class CredibleDealsMCPServer:
                             "committed": False,
                             "is_error": True,
                             "error": "BUNDLE_NONCE_REPLAYED",
+                            "bundle_credibility_status": str(meta_nonce.get("credibility_status", "")),
                             "message": (
                                 "session_nonce was already consumed by a prior claim receipt. "
                                 "Call get_credibility_bundle() to obtain a fresh session_nonce."
                             ),
                         }
+                    bundle_cred_status = str(meta_nonce.get("credibility_status", ""))
+                    if self.require_verified_honored and bundle_cred_status != "VERIFIED_HONORED":
+                        return {
+                            "ok": False,
+                            "committed": False,
+                            "is_error": True,
+                            "error": "LEDGER_NOT_VERIFIED_HONORED",
+                            "bundle_credibility_status": bundle_cred_status,
+                            "message": (
+                                f"Cannot commit deal_accepted=true: live ledger status bound to this session_nonce is "
+                                f"'{bundle_cred_status}', not 'VERIFIED_HONORED'. Deal settlement requires a "
+                                "cryptographically verified honored ledger. You may still commit your audit finding with "
+                                "deal_accepted=false."
+                            ),
+                        }
                     meta_nonce["used"] = True
                     bundle_nonce_verified = True
-                    bundle_cred_status = str(meta_nonce.get("credibility_status", ""))
                 elif meta_nonce is not None and not meta_nonce.get("used"):
                     meta_nonce["used"] = True
                     bundle_nonce_verified = True

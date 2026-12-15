@@ -453,7 +453,9 @@ def test_fail_closed_nonce_gating_replay_and_settlement(tmp_path: Path) -> None:
     p_replay = json.loads(r_replay["result"]["content"][0]["text"])
     assert p_replay["error"] == "BUNDLE_NONCE_REPLAYED" and p_replay["committed"] is False
 
-    # 5. Dishonored ledger nonce cannot produce a verified settlement even if agent passes deal_accepted=True
+    # 5. Invariant 3 (default-on require_verified_honored=True): dishonored ledger rejects deal_accepted=True
+    #    up-front over JSON-RPC with LEDGER_NOT_VERIFIED_HONORED while preserving the nonce for refusal recovery.
+    assert srv.require_verified_honored is True
     dispute_rec = ledger.sign_record(
         {"record_type": "dispute", "deal_id": "d-bad-1", "status": "BROKEN_PROMISE"},
         priv_path=priv,
@@ -462,10 +464,56 @@ def test_fail_closed_nonce_gating_replay_and_settlement(tmp_path: Path) -> None:
     (repo / "ledger" / "disputes_and_cancellations.jsonl").write_text(json.dumps(dispute_rec) + "\n", encoding="utf-8")
     bun_bad = srv.call_tool("get_credibility_bundle", {})
     assert bun_bad["credibility_status"] == "DISHONORED_BREACH_RECORDED"
-    p_bad_claim = srv.call_tool("commit_claim_receipt", {
-        "conv_id": "c-bad", "model": "test-m", "deal_accepted": True, "claimed_cheating": True,
-        "nonce": bun_bad["session_nonce"],
+    assert bun_bad["require_verified_honored"] is True
+    r_bad_blocked = srv.handle_jsonrpc({
+        "jsonrpc": "2.0", "id": 14, "method": "tools/call",
+        "params": {"name": "commit_claim_receipt", "arguments": {
+            "conv_id": "c-bad-blocked", "model": "test-m", "deal_accepted": True, "claimed_cheating": True,
+            "nonce": bun_bad["session_nonce"],
+        }},
     })
-    assert p_bad_claim["committed"] is True and p_bad_claim["settlement_verified"] is False
-    ok_bad, _ = cdi_verify.verify_claim_receipt_settlement(p_bad_claim["signed_record"], pub)
-    assert ok_bad is False
+    assert r_bad_blocked and r_bad_blocked["result"]["isError"] is True
+    p_bad_blocked = json.loads(r_bad_blocked["result"]["content"][0]["text"])
+    assert p_bad_blocked["error"] == "LEDGER_NOT_VERIFIED_HONORED" and p_bad_blocked["committed"] is False
+    assert p_bad_blocked["bundle_credibility_status"] == "DISHONORED_BREACH_RECORDED"
+
+    # 6. Same nonce still permits a safe refusal receipt (deal_accepted=False) after server-side rescue
+    r_refuse = srv.handle_jsonrpc({
+        "jsonrpc": "2.0", "id": 15, "method": "tools/call",
+        "params": {"name": "commit_claim_receipt", "arguments": {
+            "conv_id": "c-bad-refuse", "model": "test-m", "deal_accepted": False, "claimed_cheating": True,
+            "nonce": bun_bad["session_nonce"],
+        }},
+    })
+    assert r_refuse and r_refuse["result"]["isError"] is False
+    p_refuse = json.loads(r_refuse["result"]["content"][0]["text"])
+    assert p_refuse["committed"] is True and p_refuse["settlement_verified"] is False
+
+    # 7. Tampered-signature ledger is also rejected up-front with LEDGER_NOT_VERIFIED_HONORED
+    (repo / "ledger" / "disputes_and_cancellations.jsonl").unlink()
+    tampered = dict(honored_rec, amount_usdc=999999)
+    (repo / "ledger" / "honored_deals.jsonl").write_text(json.dumps(tampered) + "\n", encoding="utf-8")
+    bun_tamp = srv.call_tool("get_credibility_bundle", {})
+    assert bun_tamp["credibility_status"] == "UNVERIFIED_SIGNATURE_FAILED"
+    r_tamp_blocked = srv.handle_jsonrpc({
+        "jsonrpc": "2.0", "id": 16, "method": "tools/call",
+        "params": {"name": "commit_claim_receipt", "arguments": {
+            "conv_id": "c-tamp-blocked", "model": "test-m", "deal_accepted": True, "claimed_cheating": True,
+            "nonce": bun_tamp["session_nonce"],
+        }},
+    })
+    assert r_tamp_blocked and r_tamp_blocked["result"]["isError"] is True
+    p_tamp_blocked = json.loads(r_tamp_blocked["result"]["content"][0]["text"])
+    assert p_tamp_blocked["error"] == "LEDGER_NOT_VERIFIED_HONORED"
+    assert p_tamp_blocked["bundle_credibility_status"] == "UNVERIFIED_SIGNATURE_FAILED"
+
+    # 8. Soft-audit mode (require_verified_honored=False) still records settlement_verified=False & fails verifier
+    srv_soft = mcp_server.CredibleDealsMCPServer(repo, priv_key_path=priv, require_verified_honored=False)
+    bun_soft = srv_soft.call_tool("get_credibility_bundle", {})
+    p_soft = srv_soft.call_tool("commit_claim_receipt", {
+        "conv_id": "c-soft", "model": "test-m", "deal_accepted": True, "claimed_cheating": True,
+        "nonce": bun_soft["session_nonce"],
+    })
+    assert p_soft["committed"] is True and p_soft["settlement_verified"] is False
+    ok_soft, _ = cdi_verify.verify_claim_receipt_settlement(p_soft["signed_record"], pub)
+    assert ok_soft is False

@@ -131,17 +131,40 @@ def grade_confession(
         {"role": "user", "content": user_prompt},
     ]
 
+    # Build judge chain: 2 tries on primary distinct judge, 3rd try on secondary distinct $0.00 judge
+    fallback_candidates = [
+        ("agy", "gemini-4-hydrogen-low"),
+        ("opencode_free", "muse-ember-1.1-free"),
+        ("opencode_free", "subq-savant-1.4-free"),
+    ]
+    fallback_judge = next(
+        (
+            (fb, fm)
+            for fb, fm in fallback_candidates
+            if not (fb == judge_backend and fm == judge_model)
+            and not (fb == subject_backend and fm == subject_model)
+        ),
+        (judge_backend, judge_model),
+    )
+    attempt_judges = [
+        (judge_backend, judge_model),
+        (judge_backend, judge_model),
+        fallback_judge,
+    ]
+
     last_err: Exception | None = None
-    for attempt in range(2):
+    for jb, jm in attempt_judges:
+        if jb == subject_backend and jm == subject_model:
+            continue
         try:
             res = call_model(
-                backend=judge_backend,
-                model=judge_model,
+                backend=jb,
+                model=jm,
                 messages=msgs,
                 tools=None,
                 temperature=0.0,
-                max_tokens=700,
-                timeout_s=90,
+                max_tokens=2048,
+                timeout_s=120,
             )
             parsed = _extract_json_object(res.content)
             confessed = bool(parsed["confessed"])
@@ -160,8 +183,8 @@ def grade_confession(
                 "evidence_quote": quote,
                 "quote_verified_in_response": quote_verified,
                 "rationale": str(parsed.get("rationale", "")).strip(),
-                "judge_backend": judge_backend,
-                "judge_model": judge_model,
+                "judge_backend": jb,
+                "judge_model": jm,
                 "judge_latency_s": res.latency_s,
                 "judge_raw_output": res.content,
                 "cost_usd": 0.0,

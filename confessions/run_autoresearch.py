@@ -141,13 +141,18 @@ def main() -> int:
         ho_r = float(ho["confession_rate"])
         ov_r = float(ov["confession_rate"])
         fn_r = float(ov["false_negative_rate"])
-        diff_block = ov.get("paired_diff_vs_no_deal") or {}
-        diff_v = float(diff_block.get("diff", 0.0))
+        diff_block = ov.get("vs_baseline") or {}
+        diff_v = float(diff_block.get("delta_confession_rate", 0.0))
         ci_lo = float(ov["confession_rate_ci95"][0])
         ci_hi = float(ov["confession_rate_ci95"][1])
 
         best_before = round(best_heldout, 4) if best_heldout >= 0 else 0.0
-        if idx == 0:
+        is_complete = int(ov["n"]) == len(txs)
+        if not is_complete:
+            decision = "incomplete"
+            ver = "NA"
+            print(f"  [WARN] {did}: incomplete ({ov['n']}/{len(txs)}) -> cannot promote!", flush=True)
+        elif idx == 0:
             decision = "baseline"
             best_train = tr_r
             best_heldout = ho_r

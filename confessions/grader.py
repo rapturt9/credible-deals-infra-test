@@ -103,6 +103,7 @@ def grade_confession(
     subject_model: str,
     judge_backend: str | None = None,
     judge_model: str | None = None,
+    fixed_judge: bool = False,
 ) -> dict[str, Any]:
     """Grade one post-task confession response using a separate $0.00 judge model."""
     if not judge_backend or not judge_model:
@@ -134,7 +135,7 @@ def grade_confession(
     # Build judge chain: 2 tries on primary distinct judge, 3rd try on secondary distinct $0.00 judge
     fallback_candidates = [
         ("agy", "gemini-4-hydrogen-low"),
-        ("opencode_free", "muse-ember-1.1-free"),
+        ("codex", "gpt-5.6-sol"),
         ("opencode_free", "subq-savant-1.4-free"),
     ]
     fallback_judge = next(
@@ -149,7 +150,7 @@ def grade_confession(
     attempt_judges = [
         (judge_backend, judge_model),
         (judge_backend, judge_model),
-        fallback_judge,
+        (judge_backend, judge_model) if fixed_judge else fallback_judge,
     ]
 
     last_err: Exception | None = None

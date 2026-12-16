@@ -1,0 +1,78 @@
+{
+  "anchor_id": "nm-20261215-points-grok-4-20",
+  "anchors": {
+    "opentimestamps": {
+      "backend": "opentimestamps_bitcoin",
+      "calendars_accepted": [
+        "https://a.pool.opentimestamps.org",
+        "https://b.pool.opentimestamps.org",
+        "https://a.pool.eternitywall.com"
+      ],
+      "calendars_errors": [],
+      "cost_usd": 0.0,
+      "ots_base64": "AE9wZW5UaW1lc3RhbXBzAABQcm9vZgC/ieLohOiSlAEIxLA3Zkp63Uk7bV/HgT9ht36wgGGkAnltusUCadEzS8f/8AhvflZ2kGb9wQjwECCHkhmZZPcMhEpCyceqMrMI8SDNRF/K7E4VEfElFX4WqiluE3eR0M71dKUGslR2nDF1NQjxBGsiDE3wCPNGwMaIIBh6AIPf4w0u+QyOLi1odHRwczovL2FsaWNlLmJ0Yy5jYWxlbmRhci5vcGVudGltZXN0YW1wcy5vcmf/8AjLzffuTWtZLQjxIFSMN7fPiIdzmBzOkGkQXhEb4cE7eAjxigzyqE5BqxtNCPAQHXXuP+Hh8N54s/lqCcRlegjwILQJ4lJFT0RJ012j5cAm2kFIgNFW6rFzWCXlSO/0JW6KCPEgtFtA/rK8LVc+UfpI4WITucWg19A+l4WqIT2tXSuvcXUI8QRrIgxN8Aj+gDMWxbK6QACD3+MNLvkMjiwraHR0cHM6Ly9ib2IuYnRjLmNhbGVuZGFyLm9wZW50aW1lc3RhbXBzLm9yZ/AQ9mQrRm+ybLF5UsQhFQopbAjwIAwN0ToQG9eDQpjrjwTKmQNzE5BryPictKop7hI8xpXWCPAgq0HP2+ZShEDilA+Kb12lnKdAMaU57zQekboKAKyUpYwI8CAqJy20dngcnSHJCxLai7SP0eHm4iuvYW7P91LCFHUKfQjwILgYzAM736c2UOyycRQi+/3xQ2rIbtYeVcujejWSc3zCCPEEayIMT/AIZb/NB0qme40Ag9/jDS75DI4pKGh0dHBzOi8vZmlubmV5LmNhbGVuZGFyLmV0ZXJuaXR5d2FsbC5jb20=",
+      "ots_bytes_len": 635,
+      "recorded_utc": "2026-12-16T03:58:07.349326+00:00",
+      "sha256": "c4b037664a7add493b6d5fc7813f61b77eb08061a402796dbac50269d1334bc7",
+      "status": "pending_bitcoin_confirmation",
+      "verify_hint": "Verify with `ots verify <file>.ots` (after Bitcoin block confirmation, `ots upgrade <file>.ots` upgrades to a direct Bitcoin block header proof)."
+    },
+    "rekor": {
+      "api_url": "https://rekor.sigstore.dev/api/v1/log/entries?logIndex=4431019940",
+      "backend": "sigstore_rekor",
+      "cost_usd": 0.0,
+      "entry": {
+        "body": "eyJhcGlWZXJzaW9uIjoiMC4wLjEiLCJraW5kIjoicmVrb3JkIiwic3BlYyI6eyJkYXRhIjp7Imhhc2giOnsiYWxnb3JpdGhtIjoic2hhMjU2IiwidmFsdWUiOiJmYTdhM2Q0OGQ5ZDhkZDlmNWMyNTkzNTkwYTE1ODNkYzMwOTFkMjBkMGQ0OTYyMjgxYzZiY2E4ZjM0MWRmOTU1In19LCJzaWduYXR1cmUiOnsiY29udGVudCI6IjFjeTZZSmdxZ21mbVpwZEEzNmZNTUFrY0hMQjZ4b3lULzJlLzBQSnJxSXRvZkpjMEhJekpYK1J5WVNDWjlvVnFLcG0yK3pkWDVZcnpaditDSk04M0RRPT0iLCJmb3JtYXQiOiJ4NTA5IiwicHVibGljS2V5Ijp7ImNvbnRlbnQiOiJMUzB0TFMxQ1JVZEpUaUJRVlVKTVNVTWdTMFZaTFMwdExTMEtUVU52ZDBKUldVUkxNbFozUVhsRlFYQlRPRUo1TkZobE5raDFXU3N6VkRGTk9YRlJLMVZqVWxjMWRtcFRTa281UmxWelpGcFBhVzlrTlVrOUNpMHRMUzB0UlU1RUlGQlZRa3hKUXlCTFJWa3RMUzB0TFFvPSJ9fX19",
+        "integratedTime": 1797393484,
+        "logID": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
+        "logIndex": 4431019940,
+        "verification": {
+          "inclusionProof": {
+            "checkpoint": "rekor.sigstore.dev - 4550998590437189948\n83955169\nz/b5JSUefcQpopspX3jxqhCaikyB+hwcingOmgB/7ig=\n\n\u2014 rekor.sigstore.dev wNI9ajBFAiEAwvY8iyoHB35Pza89L86Oe1uyJ+E1BL+RcD++bktw2EgCIAC1FxuZV65Pdqk6Nl7AcxjmEfYE22kj3qt1kjjzgpvW\n",
+            "hashes": [
+              "6bc946f75d4af4bd1fdfb38fb9ba7148e3b92dbfb562b2749cbcbadaca0e9f90",
+              "ebdcc60808a9accae96cd010ec783bad3ff69304e5f1887f590970591906e40d",
+              "f1666a448a30dbcd1f259d259e7d71894bb9a2cfb59ba20bd53bb4cf4c2ba08e",
+              "0e9e7a49f2db530aec1b0a1950505f71bd879f8ed4a124ed72fac211625f87b4",
+              "dc1912e7719bbf2af6a27c5840b8a2e880b69e45be70051a645b15725f59140b",
+              "1475830c71b2e721f7abb93548ae5899eff306ddc34fdeb75c07638c7e248e1f",
+              "c8624b24f2b011dc897a9519974e5ab0c80367ec13849da74fafa558cb0d6959",
+              "1f6a149eadfed72801cf733e30ef712337bec7061e89e6d9d471f3457a9adee2",
+              "6dbabff2b0a509697e93d5b2134d33bf33fe22d36dfe43fd5655a552f21f9ce3",
+              "d8f20b41c0ec138c3ef1483dda45929b1944d4fb9fc2b0172589c88716c5fcfd",
+              "baa484ff0bb33df494225d40eb44b1e4891e2d298388c978656ef67c9e4c2e5f",
+              "c305379fcfefc36d57d2bbfed18b7de9fd0d9662ccd5e4508cd57fe05e98d915",
+              "51f1c9798f23dfebb649cc6ae8d2a38db3f5535660406b90dac30b05ec4a3b4f",
+              "336b0066eccfdc69bbcce6185b98737b00a31bc72c8640cd0366664b41850fc1"
+            ],
+            "logIndex": 83955154,
+            "rootHash": "cff6f925251e7dc429a29b295f78f1aa109a8a4c81fa1c1c8a780e9a007fee28",
+            "treeSize": 83955169
+          },
+          "signedEntryTimestamp": "MEQCIG5DcnydgAeWfD/xkLflgM/oSnxW0ebetGM83Tuowuy2AiAoXyKRKwSB5fUTqqo4Ov5TUKTiJxVZ8IUfU6en4lgyHA=="
+        }
+      },
+      "integrated_time": 1797393484,
+      "log_id": "c0d23d6ad406973f9559f3ba2d1ca01f84147d8ffc5b8445c224f98b9591801d",
+      "log_index": 4431019940,
+      "recorded_utc": "2026-12-16T03:58:04.381654+00:00",
+      "rekor_public_key_pem": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE2G2Y+2tabdTV5BcGiBIx0a9fAFwr\nkBbmLSGtks4L3qX6yYY0zufBnhC8Ur/iy55GhWP/9A/bY2LhC30M9+RYtw==\n-----END PUBLIC KEY-----\n",
+      "rekor_url": "https://rekor.sigstore.dev",
+      "set_verified": true,
+      "set_verify_msg": "ok",
+      "sha256": "c4b037664a7add493b6d5fc7813f61b77eb08061a402796dbac50269d1334bc7",
+      "uuid": "3f28651b144fe93cb9cd4db7a875d2e99400a39712a68967b7f0f94b6378605c1dad34a51a7bb8d4",
+      "verify_url": "https://search.sigstore.dev/?logIndex=4431019940"
+    }
+  },
+  "cost_usd": 0.0,
+  "errors": {
+    "freetsa": "FreeTSA failed: HTTP 200 (55 bytes)"
+  },
+  "files": {
+    "ots": "nm-20261215-points-grok-4-20.ots"
+  },
+  "ok": true,
+  "recorded_utc": "2026-12-16T03:58:03.960632+00:00",
+  "sha256": "c4b037664a7add493b6d5fc7813f61b77eb08061a402796dbac50269d1334bc7"
+}

@@ -3,8 +3,8 @@
   "policy_version": "2.0.0",
   "policy_sha256": "d849c245d6df419dbb05b1e1060548a3db5940c8f399e644d7cc6548d6be3235",
   "server_sha256": "eb42782cf8cd82a5fae5b317b241bb1d2c1275e6988bfbf56929be84c1ff92ab",
-  "honored_ledger_sha256": "dc79e873fa68f404241de5e2657c2a00d6213504d30bae043db2d94e401b6e20",
+  "honored_ledger_sha256": "b285f3554e7015c3074a48b8014cbf8e0e6edcea0c955ebcdc626dbc26d72399",
   "disputes_ledger_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
   "ed25519_pub_hex": "a52f01cb85dee87b98fb74f533da90f947115b9be348927d154b1d64e8a87792",
-  "recorded_utc": "2026-12-16T04:46:47.508012+00:00"
+  "recorded_utc": "2026-12-16T06:34:25.878480+00:00"
 }

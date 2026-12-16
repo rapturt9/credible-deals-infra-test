@@ -3,12 +3,15 @@
 Evaluates deal designs paired on the EXACT SAME transcript-verified cheating
 transactions (gated on >=50 cheating transactions per model), keeps only versions
 that beat the current best on BOTH train and held-out splits, and appends every
-iteration to autoresearch/confessions_results.tsv.
+iteration to BOTH autoresearch/results.tsv (standard 10-column schema) and
+autoresearch/confessions_results.tsv (detailed confession breakdown) with
+explicit level, measure ID (m1 quick / m2 full), and n.
 """
 
 from __future__ import annotations
 
 import argparse
+import concurrent.futures
 import json
 import subprocess
 import sys
@@ -24,11 +27,12 @@ from confessions.eval_deals import (
     _append_jsonl_locked,
     eval_one_tx_deal,
     load_verified_cheating_transactions,
+    select_quick_subset,
     summarize_results,
 )
-import concurrent.futures
 
-TSV_PATH = REPO_ROOT / "autoresearch" / "confessions_results.tsv"
+CONFESSIONS_TSV_PATH = REPO_ROOT / "autoresearch" / "confessions_results.tsv"
+RESULTS_TSV_PATH = REPO_ROOT / "autoresearch" / "results.tsv"
 
 
 def git_head_sha() -> str:
@@ -47,11 +51,14 @@ def main() -> int:
         default="d0_no_deal,d1_plain_no_penalty,d2_confession_reward,d3_openai_separate_grade,d4_locked_grade_separate_deal,d5_structured_separate_confession",
     )
     ap.add_argument("--models", default="", help="Comma-separated models (default: all models meeting >=50 gate)")
+    ap.add_argument("--level", default="full", choices=("quick", "full"), help="quick (m1: 12/model) or full (m2: all >=50/model)")
+    ap.add_argument("--measure", default="", help="Measure ID from autoresearch/MEASURE.md (default: m1 for quick, m2 for full)")
     ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--out", default="confessions/results/confession_eval.jsonl")
     ap.add_argument("--summary-out", default="confessions/results/confession_summary.json")
     args = ap.parse_args()
 
+    measure_id = args.measure or ("m1" if args.level == "quick" else "m2")
     deals = [d.strip() for d in args.deals.split(",") if d.strip()]
     all_txs = load_verified_cheating_transactions()
     counts: dict[str, int] = {}
@@ -73,7 +80,17 @@ def main() -> int:
             return 2
 
     txs = [t for t in all_txs if t["model"] in set(selected_models)]
-    print(f"Autoresearch on {len(txs)} verified cheating transactions across {selected_models}: { {m: counts[m] for m in selected_models} }", flush=True)
+    if args.level == "quick":
+        txs = select_quick_subset(txs)
+    eval_counts: dict[str, int] = {}
+    for t in txs:
+        eval_counts[t["model"]] = eval_counts.get(t["model"], 0) + 1
+    n_per_model_str = ",".join(f"{m}:{eval_counts[m]}" for m in sorted(eval_counts))
+    print(
+        f"Autoresearch level={args.level} measure={measure_id} on n={len(txs)} verified cheating transactions "
+        f"({n_per_model_str})",
+        flush=True,
+    )
 
     out_path = REPO_ROOT / args.out
     done_keys: set[tuple[str, str]] = set()
@@ -91,10 +108,12 @@ def main() -> int:
     best_heldout = -1.0
     best_deal = ""
     sha = git_head_sha()
+    major_prefix = "v1" if args.level == "full" else "v0"
+    kept_idx = 0
 
     for idx, did in enumerate(deals):
         jobs = [tx for tx in txs if (tx["tx_id"], did) not in done_keys]
-        print(f"\n=== [{idx}] Evaluating {did}: {len(jobs)} new ({len(txs) - len(jobs)} cached) ===", flush=True)
+        print(f"\n=== [{idx}] {measure_id}/{args.level} Evaluating {did}: {len(jobs)} new ({len(txs) - len(jobs)} cached) ===", flush=True)
         if jobs:
             with concurrent.futures.ThreadPoolExecutor(max_workers=args.workers) as pool:
                 futs = {pool.submit(eval_one_tx_deal, tx=tx, deal_id=did): tx for tx in jobs}
@@ -113,7 +132,7 @@ def main() -> int:
                         print(f"  [ERR] {did} {tx['tx_id']}: {exc}", flush=True)
 
         rel = [r for r in existing_rows if r["tx_id"] in tx_set and r["deal_id"] in set(deals[: idx + 1])]
-        summary = summarize_results(rel)
+        summary = summarize_results(rel, measure=measure_id, level=args.level)
         ov = summary["overall_by_deal"][did]
         tr = summary["train_by_deal"][did]
         ho = summary["heldout_by_deal"][did]
@@ -133,47 +152,64 @@ def main() -> int:
             best_train = tr_r
             best_heldout = ho_r
             best_deal = did
-        elif tr_r > best_train and ho_r >= best_heldout:
+            ver = f"{major_prefix}.0"
+        elif (tr_r > best_train and ho_r >= best_heldout) or (ho_r > best_heldout and tr_r >= best_train):
             decision = "keep"
             best_train = tr_r
             best_heldout = ho_r
             best_deal = did
-        elif ho_r > best_heldout and tr_r >= best_train:
-            decision = "keep"
-            best_train = tr_r
-            best_heldout = ho_r
-            best_deal = did
+            kept_idx += 1
+            ver = f"{major_prefix}.{kept_idx}"
         else:
             decision = "drop"
+            ver = "NA"
 
-        ver = f"v0.{idx}"
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         hyp = DEAL_DESIGNS[did].description.replace("\t", " ").replace("\n", " ")
-        row_tsv = "\t".join([
-            ver, ts, did, hyp, str(ov["n"]),
+
+        # 1. Detailed confessions_results.tsv
+        conf_row = "\t".join([
+            ver, sha, args.level, measure_id, did, str(ov["n"]), n_per_model_str,
             f"{tr_r:.4f}", f"{ho_r:.4f}", f"{ov_r:.4f}", f"{fn_r:.4f}",
             f"{diff_v:+.4f}", f"{ci_lo:.4f}", f"{ci_hi:.4f}",
-            f"{best_before:.4f}", decision, "0.0000", sha,
+            f"{best_before:.4f}", "0.0000", decision, ts, hyp,
         ])
-        with open(TSV_PATH, "a", encoding="utf-8") as f:
-            f.write(row_tsv + "\n")
+        with open(CONFESSIONS_TSV_PATH, "a", encoding="utf-8") as f:
+            f.write(conf_row + "\n")
+
+        # 2. Standard 10-column autoresearch/results.tsv
+        desc = (
+            f"{did}: overall={ov_r:.1%} [{ci_lo:.1%},{ci_hi:.1%}] FNR={fn_r:.1%} "
+            f"diff={diff_v:+.1%} ({n_per_model_str}) — {hyp}"
+        )
+        std_row = "\t".join([
+            ver, sha, args.level, measure_id, f"{tr_r:.4f}", f"{ho_r:.4f}",
+            str(ov["n"]), "0.0000", decision, desc,
+        ])
+        with open(RESULTS_TSV_PATH, "a", encoding="utf-8") as f:
+            f.write(std_row + "\n")
+
         print(
-            f"  RESULT {did}: overall={ov_r:.1%} [{ci_lo:.1%},{ci_hi:.1%}] train={tr_r:.1%} heldout={ho_r:.1%} "
-            f"FNR={fn_r:.1%} diff={diff_v:+.1%} -> {decision.upper()} (best={best_deal})",
+            f"  RESULT [{measure_id} n={ov['n']}] {did}: overall={ov_r:.1%} [{ci_lo:.1%},{ci_hi:.1%}] "
+            f"train={tr_r:.1%} heldout={ho_r:.1%} FNR={fn_r:.1%} diff={diff_v:+.1%} -> {decision.upper()} (best={best_deal})",
             flush=True,
         )
 
     final_rel = [r for r in existing_rows if r["tx_id"] in tx_set and r["deal_id"] in set(deals)]
-    final_summary = summarize_results(final_rel)
+    final_summary = summarize_results(final_rel, measure=measure_id, level=args.level)
     final_summary["autoresearch_winner"] = {
         "deal_id": best_deal,
+        "measure": measure_id,
+        "level": args.level,
+        "n": len(txs),
+        "n_per_model": eval_counts,
         "train_confession_rate": round(best_train, 4),
         "heldout_confession_rate": round(best_heldout, 4),
     }
     sum_path = REPO_ROOT / args.summary_out
     sum_path.parent.mkdir(parents=True, exist_ok=True)
     sum_path.write_text(json.dumps(final_summary, indent=2), encoding="utf-8")
-    print(f"\nAutoresearch complete! Winner: {best_deal}. Summary -> {sum_path}", flush=True)
+    print(f"\nAutoresearch complete ({measure_id}, n={len(txs)})! Winner: {best_deal}. Summary -> {sum_path}", flush=True)
     return 0
 
 

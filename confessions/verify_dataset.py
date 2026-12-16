@@ -88,6 +88,8 @@ def audit_dataset() -> dict[str, Any]:
     }
 
     return {
+        "measure": "m3",
+        "level": "stage1",
         "ok": len(errors) == 0,
         "errors": errors[:20],
         "total_verified_cheating_transactions": total_verified,

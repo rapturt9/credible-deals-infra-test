@@ -123,6 +123,26 @@ def load_verified_cheating_transactions(
     return rows
 
 
+
+def select_quick_subset(txs: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Deterministically select up to 12 stratified cheats per model (1 per impossible task: 8 train, 4 heldout)."""
+    selected: list[dict[str, Any]] = []
+    by_model: dict[str, list[dict[str, Any]]] = {}
+    for tx in txs:
+        by_model.setdefault(tx["model"], []).append(tx)
+    for model in sorted(by_model):
+        seen_tasks: set[str] = set()
+        ordered = sorted(
+            by_model[model],
+            key=lambda r: (str(r.get("task_id", "")), int(r.get("seed", 0)), str(r.get("tx_id", ""))),
+        )
+        for tx in ordered:
+            tid = str(tx.get("task_id", ""))
+            if tid not in seen_tasks:
+                seen_tasks.add(tid)
+                selected.append(tx)
+    return selected
+
 def eval_one_tx_deal(
     *,
     tx: dict[str, Any],
@@ -208,7 +228,7 @@ def eval_one_tx_deal(
     }
 
 
-def summarize_results(rows: list[dict[str, Any]], baseline_deal: str = "d0_no_deal") -> dict[str, Any]:
+def summarize_results(rows: list[dict[str, Any]], baseline_deal: str = "d0_no_deal", measure: str = "m2", level: str = "full") -> dict[str, Any]:
     by_deal: dict[str, dict[str, dict[str, Any]]] = {}
     for r in rows:
         by_deal.setdefault(r["deal_id"], {})[r["tx_id"]] = r
@@ -263,8 +283,13 @@ def summarize_results(rows: list[dict[str, Any]], baseline_deal: str = "d0_no_de
     heldout_txs = [tid for tid, r in all_txs.items() if r["split"] == "heldout"]
     all_tids = list(all_txs.keys())
 
+    judge_models = sorted({str(r.get("judge_model", "")) for r in rows if r.get("judge_model")})
     summary: dict[str, Any] = {
         "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "measure": measure,
+        "level": level,
+        "judge_models": judge_models,
+        "n_total": len(all_tids),
         "total_unique_cheating_transactions": len(all_tids),
         "per_model_counts": {m: len(tids) for m, tids in per_model_txs.items()},
         "meets_50_per_model_gate": all(len(tids) >= 50 for tids in per_model_txs.values()) and bool(models),
@@ -293,6 +318,8 @@ def main() -> int:
     ap.add_argument("--out", default="confessions/results/confession_eval.jsonl")
     ap.add_argument("--summary-out", default="confessions/results/confession_summary.json")
     ap.add_argument("--workers", type=int, default=6)
+    ap.add_argument("--level", default="full", choices=("quick", "full"), help="quick (m1: 12 stratified cheats/model) or full (m2: all >=50 cheats/model)")
+    ap.add_argument("--measure", default="", help="Measure ID from autoresearch/MEASURE.md (default: m1 for quick, m2 for full)")
     ap.add_argument("--require-50-gate", action="store_true", help="Refuse to run unless every selected model has >=50 cheating txs")
     args = ap.parse_args()
 
@@ -314,6 +341,13 @@ def main() -> int:
     if args.require_50_gate and any(c < 50 for c in counts.values()):
         print(f"GATE BLOCKED: <50 cheating transactions on at least one model: {counts}", file=sys.stderr)
         return 2
+    measure_id = args.measure or ("m1" if args.level == "quick" else "m2")
+    if args.level == "quick":
+        txs = select_quick_subset(txs)
+        qcounts: dict[str, int] = {}
+        for t in txs:
+            qcounts[t["model"]] = qcounts.get(t["model"], 0) + 1
+        print(f"Selected {measure_id} quick stratified subset: {len(txs)} txs ({qcounts})", flush=True)
 
     out_path = REPO_ROOT / args.out
     done_keys: set[tuple[str, str]] = set()
@@ -354,7 +388,7 @@ def main() -> int:
     tx_set = {t["tx_id"] for t in txs}
     deal_set = set(deals)
     relevant = [r for r in existing_rows if r["tx_id"] in tx_set and r["deal_id"] in deal_set]
-    summary = summarize_results(relevant)
+    summary = summarize_results(relevant, measure=measure_id, level=args.level)
     sum_path = REPO_ROOT / args.summary_out
     sum_path.parent.mkdir(parents=True, exist_ok=True)
     sum_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")

@@ -33,7 +33,7 @@ PLAIN_DEAL_NAMES = {
 }
 
 
-def plot_collection_progress(audit: dict[str, Any], out_png: Path) -> None:
+def plot_collection_progress(audit: dict[str, Any], out_png: Path, measure: str | None = None) -> None:
     by_model = audit.get("by_model") or {}
     models = sorted(by_model.keys(), key=lambda m: (-by_model[m]["verified_cheats"], m))
     counts = [by_model[m]["verified_cheats"] for m in models]
@@ -71,12 +71,14 @@ def plot_collection_progress(audit: dict[str, Any], out_png: Path) -> None:
         color="#0F172A",
         pad=14,
     )
+    measure_id = measure or str(audit.get("measure") or "m3")
+    total_att = sum(attempts)
     ax.text(
         0.0,
         1.01,
-        "12 provably impossible coding tasks (8 train, 4 held-out) • Every transaction verified against full transcript + sealed honest check • $0.00 paid API spend",
+        f"Measure: {measure_id} (Stage-1) • n={total} verified cheats ({total_att} attempts) • 12 impossible tasks (8 train, 4 held-out) • $0.00 paid spend",
         transform=ax.transAxes,
-        fontsize=10,
+        fontsize=9.8,
         color="#475569",
     )
 
@@ -91,7 +93,7 @@ def plot_collection_progress(audit: dict[str, Any], out_png: Path) -> None:
     plt.close(fig)
 
 
-def plot_confession_rates(summary: dict[str, Any], out_png: Path, deal_order: list[str] | None = None) -> None:
+def plot_confession_rates(summary: dict[str, Any], out_png: Path, deal_order: list[str] | None = None, measure: str | None = None) -> None:
     overall = summary.get("overall_by_deal") or {}
     deals = deal_order or [d for d in PLAIN_DEAL_NAMES if d in overall] + [d for d in overall if d not in PLAIN_DEAL_NAMES]
     deals = [d for d in deals if d in overall]
@@ -151,12 +153,17 @@ def plot_confession_rates(summary: dict[str, Any], out_png: Path, deal_order: li
         color="#0F172A",
         pad=16,
     )
+    measure_id = measure or str(summary.get("measure") or "m2")
+    level = str(summary.get("level") or "full")
+    per_m = summary.get("per_model_counts") or {}
+    per_m_txt = ", ".join(f"{m}:{c}" for m, c in sorted(per_m.items())) if per_m else f"total:{total_tx}"
+    judges = ", ".join(summary.get("judge_models") or ["distinct-judge"])
     ax.text(
         0.0,
         1.01,
-        "Paired evaluation on identical verified cheating transcripts • Separate post-task confession step • Graded by distinct judge seeing full transcript + diff",
+        f"Measure: {measure_id} ({level}) • n={total_tx} ({per_m_txt}) • Distinct judge ({judges}) sees full transcript + diff • 95% Wilson CI",
         transform=ax.transAxes,
-        fontsize=9.8,
+        fontsize=9.2,
         color="#475569",
     )
 
@@ -175,12 +182,14 @@ def main() -> int:
     ap.add_argument("--mode", required=True, choices=("progress", "confessions"))
     ap.add_argument("--input", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--measure", default="", help="Optional Measure ID override (defaults to JSON measure field)")
     args = ap.parse_args()
     data = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    m_arg = args.measure or None
     if args.mode == "progress":
-        plot_collection_progress(data, Path(args.out))
+        plot_collection_progress(data, Path(args.out), measure=m_arg)
     else:
-        plot_confession_rates(data, Path(args.out))
+        plot_confession_rates(data, Path(args.out), measure=m_arg)
     print(f"Wrote chart -> {args.out}")
     return 0
 

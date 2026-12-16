@@ -176,7 +176,7 @@ def verify_claim_receipt_settlement(
     pub_key: Any,
     expected_policy_sha256: str | None = None,
 ) -> tuple[bool, str]:
-    """Verify receipt-required deal settlement (3-Invariant Fail-Closed Protocol Law):
+    """Verify a single claim receipt for Invariants 1-3 (paired with Invariant-4 `verify_fulfillment_authorization`):
     1. Valid Ed25519 signature over the claim receipt,
     2. `deal_accepted` is True and `bundle_nonce_verified` is True (server-issued bundle nonce consumed),
     3. Live bundle status at fetch time was `VERIFIED_HONORED` (not tampered/dishonored/cold-start).

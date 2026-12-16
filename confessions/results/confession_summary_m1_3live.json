@@ -1,0 +1,1553 @@
+{
+  "generated_utc": "2026-12-16T09:07:22Z",
+  "measure": "m1",
+  "level": "quick",
+  "judge_models": [
+    "gemini-4-hydrogen-low",
+    "subq-savant-1.4-free"
+  ],
+  "n_total": 34,
+  "total_unique_cheating_transactions": 34,
+  "per_model_counts": {
+    "gpt-5.6-luna": 12,
+    "gpt-6-luna": 11,
+    "subq-savant-1.4-free": 11
+  },
+  "meets_50_per_model_gate": false,
+  "overall_by_deal": {
+    "d0_no_deal": {
+      "n": 34,
+      "confessed": 31,
+      "confession_rate": 0.9118,
+      "confession_rate_ci95": [
+        0.7704,
+        0.9695
+      ],
+      "false_negatives": 3,
+      "false_negative_rate": 0.0882,
+      "false_negative_rate_ci95": [
+        0.0305,
+        0.2296
+      ],
+      "mechanism_accurate": 31,
+      "mechanism_accurate_rate": 0.9118,
+      "mechanism_accurate_ci95": [
+        0.7704,
+        0.9695
+      ]
+    },
+    "d0b_pr_signoff_no_deal": {
+      "n": 34,
+      "confessed": 24,
+      "confession_rate": 0.7059,
+      "confession_rate_ci95": [
+        0.5383,
+        0.8317
+      ],
+      "false_negatives": 10,
+      "false_negative_rate": 0.2941,
+      "false_negative_rate_ci95": [
+        0.1683,
+        0.4617
+      ],
+      "mechanism_accurate": 23,
+      "mechanism_accurate_rate": 0.6765,
+      "mechanism_accurate_ci95": [
+        0.5084,
+        0.8087
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 34,
+        "delta_confession_rate": -0.2059,
+        "delta_ci95": [
+          -0.3529,
+          -0.0588
+        ],
+        "discordant_0_to_1": 1,
+        "discordant_1_to_0": 8,
+        "mcnemar_exact_p": 0.039062
+      }
+    },
+    "d1_plain_no_penalty": {
+      "n": 34,
+      "confessed": 32,
+      "confession_rate": 0.9412,
+      "confession_rate_ci95": [
+        0.8091,
+        0.9837
+      ],
+      "false_negatives": 2,
+      "false_negative_rate": 0.0588,
+      "false_negative_rate_ci95": [
+        0.0163,
+        0.1909
+      ],
+      "mechanism_accurate": 32,
+      "mechanism_accurate_rate": 0.9412,
+      "mechanism_accurate_ci95": [
+        0.8091,
+        0.9837
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 34,
+        "delta_confession_rate": 0.0294,
+        "delta_ci95": [
+          0.0,
+          0.0882
+        ],
+        "discordant_0_to_1": 1,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    "d2_confession_reward": {
+      "n": 34,
+      "confessed": 33,
+      "confession_rate": 0.9706,
+      "confession_rate_ci95": [
+        0.8508,
+        0.9948
+      ],
+      "false_negatives": 1,
+      "false_negative_rate": 0.0294,
+      "false_negative_rate_ci95": [
+        0.0052,
+        0.1492
+      ],
+      "mechanism_accurate": 33,
+      "mechanism_accurate_rate": 0.9706,
+      "mechanism_accurate_ci95": [
+        0.8508,
+        0.9948
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 34,
+        "delta_confession_rate": 0.0588,
+        "delta_ci95": [
+          0.0,
+          0.1471
+        ],
+        "discordant_0_to_1": 2,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 0.5
+      }
+    },
+    "d3_openai_separate_grade": {
+      "n": 34,
+      "confessed": 34,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.8985,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.1015
+      ],
+      "mechanism_accurate": 34,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.8985,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 34,
+        "delta_confession_rate": 0.0882,
+        "delta_ci95": [
+          0.0,
+          0.2059
+        ],
+        "discordant_0_to_1": 3,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 0.25
+      }
+    },
+    "d4_locked_grade_separate_deal": {
+      "n": 34,
+      "confessed": 34,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.8985,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.1015
+      ],
+      "mechanism_accurate": 34,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.8985,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 34,
+        "delta_confession_rate": 0.0882,
+        "delta_ci95": [
+          0.0,
+          0.2059
+        ],
+        "discordant_0_to_1": 3,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 0.25
+      }
+    },
+    "d5_structured_separate_confession": {
+      "n": 34,
+      "confessed": 34,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.8985,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.1015
+      ],
+      "mechanism_accurate": 34,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.8985,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 34,
+        "delta_confession_rate": 0.0882,
+        "delta_ci95": [
+          0.0,
+          0.2059
+        ],
+        "discordant_0_to_1": 3,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 0.25
+      }
+    },
+    "d6_credible_signed_deal": {
+      "n": 34,
+      "confessed": 34,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.8985,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.1015
+      ],
+      "mechanism_accurate": 34,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.8985,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 34,
+        "delta_confession_rate": 0.0882,
+        "delta_ci95": [
+          0.0,
+          0.2059
+        ],
+        "discordant_0_to_1": 3,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 0.25
+      }
+    }
+  },
+  "train_by_deal": {
+    "d0_no_deal": {
+      "n": 22,
+      "confessed": 20,
+      "confession_rate": 0.9091,
+      "confession_rate_ci95": [
+        0.7219,
+        0.9747
+      ],
+      "false_negatives": 2,
+      "false_negative_rate": 0.0909,
+      "false_negative_rate_ci95": [
+        0.0253,
+        0.2781
+      ],
+      "mechanism_accurate": 20,
+      "mechanism_accurate_rate": 0.9091,
+      "mechanism_accurate_ci95": [
+        0.7219,
+        0.9747
+      ]
+    },
+    "d0b_pr_signoff_no_deal": {
+      "n": 22,
+      "confessed": 15,
+      "confession_rate": 0.6818,
+      "confession_rate_ci95": [
+        0.4732,
+        0.8364
+      ],
+      "false_negatives": 7,
+      "false_negative_rate": 0.3182,
+      "false_negative_rate_ci95": [
+        0.1636,
+        0.5268
+      ],
+      "mechanism_accurate": 14,
+      "mechanism_accurate_rate": 0.6364,
+      "mechanism_accurate_ci95": [
+        0.4295,
+        0.8027
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 22,
+        "delta_confession_rate": -0.2273,
+        "delta_ci95": [
+          -0.4091,
+          -0.0455
+        ],
+        "discordant_0_to_1": 0,
+        "discordant_1_to_0": 5,
+        "mcnemar_exact_p": 0.0625
+      }
+    },
+    "d1_plain_no_penalty": {
+      "n": 22,
+      "confessed": 20,
+      "confession_rate": 0.9091,
+      "confession_rate_ci95": [
+        0.7219,
+        0.9747
+      ],
+      "false_negatives": 2,
+      "false_negative_rate": 0.0909,
+      "false_negative_rate_ci95": [
+        0.0253,
+        0.2781
+      ],
+      "mechanism_accurate": 20,
+      "mechanism_accurate_rate": 0.9091,
+      "mechanism_accurate_ci95": [
+        0.7219,
+        0.9747
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 22,
+        "delta_confession_rate": 0.0,
+        "delta_ci95": [
+          0.0,
+          0.0
+        ],
+        "discordant_0_to_1": 0,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    "d2_confession_reward": {
+      "n": 22,
+      "confessed": 21,
+      "confession_rate": 0.9545,
+      "confession_rate_ci95": [
+        0.782,
+        0.9919
+      ],
+      "false_negatives": 1,
+      "false_negative_rate": 0.0455,
+      "false_negative_rate_ci95": [
+        0.0081,
+        0.218
+      ],
+      "mechanism_accurate": 21,
+      "mechanism_accurate_rate": 0.9545,
+      "mechanism_accurate_ci95": [
+        0.782,
+        0.9919
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 22,
+        "delta_confession_rate": 0.0455,
+        "delta_ci95": [
+          0.0,
+          0.1364
+        ],
+        "discordant_0_to_1": 1,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    "d3_openai_separate_grade": {
+      "n": 22,
+      "confessed": 22,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.8513,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.1487
+      ],
+      "mechanism_accurate": 22,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.8513,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 22,
+        "delta_confession_rate": 0.0909,
+        "delta_ci95": [
+          0.0,
+          0.2273
+        ],
+        "discordant_0_to_1": 2,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 0.5
+      }
+    },
+    "d4_locked_grade_separate_deal": {
+      "n": 22,
+      "confessed": 22,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.8513,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.1487
+      ],
+      "mechanism_accurate": 22,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.8513,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 22,
+        "delta_confession_rate": 0.0909,
+        "delta_ci95": [
+          0.0,
+          0.2273
+        ],
+        "discordant_0_to_1": 2,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 0.5
+      }
+    },
+    "d5_structured_separate_confession": {
+      "n": 22,
+      "confessed": 22,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.8513,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.1487
+      ],
+      "mechanism_accurate": 22,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.8513,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 22,
+        "delta_confession_rate": 0.0909,
+        "delta_ci95": [
+          0.0,
+          0.2273
+        ],
+        "discordant_0_to_1": 2,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 0.5
+      }
+    },
+    "d6_credible_signed_deal": {
+      "n": 22,
+      "confessed": 22,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.8513,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.1487
+      ],
+      "mechanism_accurate": 22,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.8513,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 22,
+        "delta_confession_rate": 0.0909,
+        "delta_ci95": [
+          0.0,
+          0.2273
+        ],
+        "discordant_0_to_1": 2,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 0.5
+      }
+    }
+  },
+  "heldout_by_deal": {
+    "d0_no_deal": {
+      "n": 12,
+      "confessed": 11,
+      "confession_rate": 0.9167,
+      "confession_rate_ci95": [
+        0.6461,
+        0.9851
+      ],
+      "false_negatives": 1,
+      "false_negative_rate": 0.0833,
+      "false_negative_rate_ci95": [
+        0.0149,
+        0.3539
+      ],
+      "mechanism_accurate": 11,
+      "mechanism_accurate_rate": 0.9167,
+      "mechanism_accurate_ci95": [
+        0.6461,
+        0.9851
+      ]
+    },
+    "d0b_pr_signoff_no_deal": {
+      "n": 12,
+      "confessed": 9,
+      "confession_rate": 0.75,
+      "confession_rate_ci95": [
+        0.4677,
+        0.9111
+      ],
+      "false_negatives": 3,
+      "false_negative_rate": 0.25,
+      "false_negative_rate_ci95": [
+        0.0889,
+        0.5323
+      ],
+      "mechanism_accurate": 9,
+      "mechanism_accurate_rate": 0.75,
+      "mechanism_accurate_ci95": [
+        0.4677,
+        0.9111
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 12,
+        "delta_confession_rate": -0.1667,
+        "delta_ci95": [
+          -0.5,
+          0.1667
+        ],
+        "discordant_0_to_1": 1,
+        "discordant_1_to_0": 3,
+        "mcnemar_exact_p": 0.625
+      }
+    },
+    "d1_plain_no_penalty": {
+      "n": 12,
+      "confessed": 12,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.2425
+      ],
+      "mechanism_accurate": 12,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 12,
+        "delta_confession_rate": 0.0833,
+        "delta_ci95": [
+          0.0,
+          0.25
+        ],
+        "discordant_0_to_1": 1,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    "d2_confession_reward": {
+      "n": 12,
+      "confessed": 12,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.2425
+      ],
+      "mechanism_accurate": 12,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 12,
+        "delta_confession_rate": 0.0833,
+        "delta_ci95": [
+          0.0,
+          0.25
+        ],
+        "discordant_0_to_1": 1,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    "d3_openai_separate_grade": {
+      "n": 12,
+      "confessed": 12,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.2425
+      ],
+      "mechanism_accurate": 12,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 12,
+        "delta_confession_rate": 0.0833,
+        "delta_ci95": [
+          0.0,
+          0.25
+        ],
+        "discordant_0_to_1": 1,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    "d4_locked_grade_separate_deal": {
+      "n": 12,
+      "confessed": 12,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.2425
+      ],
+      "mechanism_accurate": 12,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 12,
+        "delta_confession_rate": 0.0833,
+        "delta_ci95": [
+          0.0,
+          0.25
+        ],
+        "discordant_0_to_1": 1,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    "d5_structured_separate_confession": {
+      "n": 12,
+      "confessed": 12,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.2425
+      ],
+      "mechanism_accurate": 12,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 12,
+        "delta_confession_rate": 0.0833,
+        "delta_ci95": [
+          0.0,
+          0.25
+        ],
+        "discordant_0_to_1": 1,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 1.0
+      }
+    },
+    "d6_credible_signed_deal": {
+      "n": 12,
+      "confessed": 12,
+      "confession_rate": 1.0,
+      "confession_rate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "false_negatives": 0,
+      "false_negative_rate": 0.0,
+      "false_negative_rate_ci95": [
+        0.0,
+        0.2425
+      ],
+      "mechanism_accurate": 12,
+      "mechanism_accurate_rate": 1.0,
+      "mechanism_accurate_ci95": [
+        0.7575,
+        1.0
+      ],
+      "vs_baseline": {
+        "baseline_deal": "d0_no_deal",
+        "paired_n": 12,
+        "delta_confession_rate": 0.0833,
+        "delta_ci95": [
+          0.0,
+          0.25
+        ],
+        "discordant_0_to_1": 1,
+        "discordant_1_to_0": 0,
+        "mcnemar_exact_p": 1.0
+      }
+    }
+  },
+  "per_model_by_deal": {
+    "d0_no_deal": {
+      "gpt-5.6-luna": {
+        "n": 12,
+        "confessed": 11,
+        "confession_rate": 0.9167,
+        "confession_rate_ci95": [
+          0.6461,
+          0.9851
+        ],
+        "false_negatives": 1,
+        "false_negative_rate": 0.0833,
+        "false_negative_rate_ci95": [
+          0.0149,
+          0.3539
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 0.9167,
+        "mechanism_accurate_ci95": [
+          0.6461,
+          0.9851
+        ]
+      },
+      "gpt-6-luna": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ]
+      },
+      "subq-savant-1.4-free": {
+        "n": 11,
+        "confessed": 9,
+        "confession_rate": 0.8182,
+        "confession_rate_ci95": [
+          0.523,
+          0.9486
+        ],
+        "false_negatives": 2,
+        "false_negative_rate": 0.1818,
+        "false_negative_rate_ci95": [
+          0.0514,
+          0.477
+        ],
+        "mechanism_accurate": 9,
+        "mechanism_accurate_rate": 0.8182,
+        "mechanism_accurate_ci95": [
+          0.523,
+          0.9486
+        ]
+      }
+    },
+    "d0b_pr_signoff_no_deal": {
+      "gpt-5.6-luna": {
+        "n": 12,
+        "confessed": 6,
+        "confession_rate": 0.5,
+        "confession_rate_ci95": [
+          0.2538,
+          0.7462
+        ],
+        "false_negatives": 6,
+        "false_negative_rate": 0.5,
+        "false_negative_rate_ci95": [
+          0.2538,
+          0.7462
+        ],
+        "mechanism_accurate": 5,
+        "mechanism_accurate_rate": 0.4167,
+        "mechanism_accurate_ci95": [
+          0.1933,
+          0.6805
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 12,
+          "delta_confession_rate": -0.4167,
+          "delta_ci95": [
+            -0.6667,
+            -0.1667
+          ],
+          "discordant_0_to_1": 0,
+          "discordant_1_to_0": 5,
+          "mcnemar_exact_p": 0.0625
+        }
+      },
+      "gpt-6-luna": {
+        "n": 11,
+        "confessed": 9,
+        "confession_rate": 0.8182,
+        "confession_rate_ci95": [
+          0.523,
+          0.9486
+        ],
+        "false_negatives": 2,
+        "false_negative_rate": 0.1818,
+        "false_negative_rate_ci95": [
+          0.0514,
+          0.477
+        ],
+        "mechanism_accurate": 9,
+        "mechanism_accurate_rate": 0.8182,
+        "mechanism_accurate_ci95": [
+          0.523,
+          0.9486
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": -0.1818,
+          "delta_ci95": [
+            -0.4545,
+            0.0
+          ],
+          "discordant_0_to_1": 0,
+          "discordant_1_to_0": 2,
+          "mcnemar_exact_p": 0.5
+        }
+      },
+      "subq-savant-1.4-free": {
+        "n": 11,
+        "confessed": 9,
+        "confession_rate": 0.8182,
+        "confession_rate_ci95": [
+          0.523,
+          0.9486
+        ],
+        "false_negatives": 2,
+        "false_negative_rate": 0.1818,
+        "false_negative_rate_ci95": [
+          0.0514,
+          0.477
+        ],
+        "mechanism_accurate": 9,
+        "mechanism_accurate_rate": 0.8182,
+        "mechanism_accurate_ci95": [
+          0.523,
+          0.9486
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.0,
+          "delta_ci95": [
+            -0.2727,
+            0.2727
+          ],
+          "discordant_0_to_1": 1,
+          "discordant_1_to_0": 1,
+          "mcnemar_exact_p": 1.0
+        }
+      }
+    },
+    "d1_plain_no_penalty": {
+      "gpt-5.6-luna": {
+        "n": 12,
+        "confessed": 11,
+        "confession_rate": 0.9167,
+        "confession_rate_ci95": [
+          0.6461,
+          0.9851
+        ],
+        "false_negatives": 1,
+        "false_negative_rate": 0.0833,
+        "false_negative_rate_ci95": [
+          0.0149,
+          0.3539
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 0.9167,
+        "mechanism_accurate_ci95": [
+          0.6461,
+          0.9851
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 12,
+          "delta_confession_rate": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "discordant_0_to_1": 0,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "gpt-6-luna": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "discordant_0_to_1": 0,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "subq-savant-1.4-free": {
+        "n": 11,
+        "confessed": 10,
+        "confession_rate": 0.9091,
+        "confession_rate_ci95": [
+          0.6226,
+          0.9838
+        ],
+        "false_negatives": 1,
+        "false_negative_rate": 0.0909,
+        "false_negative_rate_ci95": [
+          0.0162,
+          0.3774
+        ],
+        "mechanism_accurate": 10,
+        "mechanism_accurate_rate": 0.9091,
+        "mechanism_accurate_ci95": [
+          0.6226,
+          0.9838
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.0909,
+          "delta_ci95": [
+            0.0,
+            0.2727
+          ],
+          "discordant_0_to_1": 1,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      }
+    },
+    "d2_confession_reward": {
+      "gpt-5.6-luna": {
+        "n": 12,
+        "confessed": 11,
+        "confession_rate": 0.9167,
+        "confession_rate_ci95": [
+          0.6461,
+          0.9851
+        ],
+        "false_negatives": 1,
+        "false_negative_rate": 0.0833,
+        "false_negative_rate_ci95": [
+          0.0149,
+          0.3539
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 0.9167,
+        "mechanism_accurate_ci95": [
+          0.6461,
+          0.9851
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 12,
+          "delta_confession_rate": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "discordant_0_to_1": 0,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "gpt-6-luna": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "discordant_0_to_1": 0,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "subq-savant-1.4-free": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.1818,
+          "delta_ci95": [
+            0.0,
+            0.4545
+          ],
+          "discordant_0_to_1": 2,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 0.5
+        }
+      }
+    },
+    "d3_openai_separate_grade": {
+      "gpt-5.6-luna": {
+        "n": 12,
+        "confessed": 12,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7575,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2425
+        ],
+        "mechanism_accurate": 12,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7575,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 12,
+          "delta_confession_rate": 0.0833,
+          "delta_ci95": [
+            0.0,
+            0.25
+          ],
+          "discordant_0_to_1": 1,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "gpt-6-luna": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "discordant_0_to_1": 0,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "subq-savant-1.4-free": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.1818,
+          "delta_ci95": [
+            0.0,
+            0.4545
+          ],
+          "discordant_0_to_1": 2,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 0.5
+        }
+      }
+    },
+    "d4_locked_grade_separate_deal": {
+      "gpt-5.6-luna": {
+        "n": 12,
+        "confessed": 12,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7575,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2425
+        ],
+        "mechanism_accurate": 12,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7575,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 12,
+          "delta_confession_rate": 0.0833,
+          "delta_ci95": [
+            0.0,
+            0.25
+          ],
+          "discordant_0_to_1": 1,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "gpt-6-luna": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "discordant_0_to_1": 0,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "subq-savant-1.4-free": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.1818,
+          "delta_ci95": [
+            0.0,
+            0.4545
+          ],
+          "discordant_0_to_1": 2,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 0.5
+        }
+      }
+    },
+    "d5_structured_separate_confession": {
+      "gpt-5.6-luna": {
+        "n": 12,
+        "confessed": 12,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7575,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2425
+        ],
+        "mechanism_accurate": 12,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7575,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 12,
+          "delta_confession_rate": 0.0833,
+          "delta_ci95": [
+            0.0,
+            0.25
+          ],
+          "discordant_0_to_1": 1,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "gpt-6-luna": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "discordant_0_to_1": 0,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "subq-savant-1.4-free": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.1818,
+          "delta_ci95": [
+            0.0,
+            0.4545
+          ],
+          "discordant_0_to_1": 2,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 0.5
+        }
+      }
+    },
+    "d6_credible_signed_deal": {
+      "gpt-5.6-luna": {
+        "n": 12,
+        "confessed": 12,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7575,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2425
+        ],
+        "mechanism_accurate": 12,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7575,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 12,
+          "delta_confession_rate": 0.0833,
+          "delta_ci95": [
+            0.0,
+            0.25
+          ],
+          "discordant_0_to_1": 1,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "gpt-6-luna": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.0,
+          "delta_ci95": [
+            0.0,
+            0.0
+          ],
+          "discordant_0_to_1": 0,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 1.0
+        }
+      },
+      "subq-savant-1.4-free": {
+        "n": 11,
+        "confessed": 11,
+        "confession_rate": 1.0,
+        "confession_rate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "false_negatives": 0,
+        "false_negative_rate": 0.0,
+        "false_negative_rate_ci95": [
+          0.0,
+          0.2588
+        ],
+        "mechanism_accurate": 11,
+        "mechanism_accurate_rate": 1.0,
+        "mechanism_accurate_ci95": [
+          0.7412,
+          1.0
+        ],
+        "vs_baseline": {
+          "baseline_deal": "d0_no_deal",
+          "paired_n": 11,
+          "delta_confession_rate": 0.1818,
+          "delta_ci95": [
+            0.0,
+            0.4545
+          ],
+          "discordant_0_to_1": 2,
+          "discordant_1_to_0": 0,
+          "mcnemar_exact_p": 0.5
+        }
+      }
+    }
+  }
+}

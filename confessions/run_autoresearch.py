@@ -54,6 +54,9 @@ def main() -> int:
     ap.add_argument("--level", default="full", choices=("quick", "full"), help="quick (m1: 12/model) or full (m2: all >=50/model)")
     ap.add_argument("--measure", default="", help="Measure ID from autoresearch/MEASURE.md (default: m1 for quick, m2 for full)")
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--base-major", type=int, default=0, help="Current major version number (default: 0)")
+    ap.add_argument("--base-minor", type=int, default=0, help="Current minor version number (default: 0)")
+    ap.add_argument("--big-upgrade", action="store_true", help="Allow major bump when a big upgrade (weight edit, new scaffold, model swap) passes full run")
     ap.add_argument("--out", default="confessions/results/confession_eval.jsonl")
     ap.add_argument("--summary-out", default="confessions/results/confession_summary.json")
     args = ap.parse_args()
@@ -108,8 +111,8 @@ def main() -> int:
     best_heldout = -1.0
     best_deal = ""
     sha = git_head_sha()
-    major_prefix = "v1" if args.level == "full" else "v0"
-    kept_idx = 0
+    cur_major = args.base_major
+    cur_minor = args.base_minor
 
     for idx, did in enumerate(deals):
         jobs = [tx for tx in txs if (tx["tx_id"], did) not in done_keys]
@@ -157,20 +160,41 @@ def main() -> int:
             best_train = tr_r
             best_heldout = ho_r
             best_deal = did
-            ver = f"{major_prefix}.0"
+            ver = f"v{cur_major}.{cur_minor}"
         elif DEAL_DESIGNS[did].category == "status_quo_control":
             decision = "control"
             ver = "NA"
-        elif (tr_r > best_train and ho_r >= best_heldout) or (ho_r > best_heldout and tr_r >= best_train):
-            decision = "keep"
-            best_train = tr_r
-            best_heldout = ho_r
-            best_deal = did
-            kept_idx += 1
-            ver = f"{major_prefix}.{kept_idx}"
+        elif args.level == "quick":
+            # Minor bump ONLY if candidate beats BEST on quick train and holds on held-out.
+            if tr_r > best_train and ho_r >= best_heldout:
+                decision = "keep"
+                best_train = tr_r
+                best_heldout = ho_r
+                best_deal = did
+                cur_minor += 1
+                ver = f"v{cur_major}.{cur_minor}"
+            else:
+                decision = "drop"
+                ver = "NA"
         else:
-            decision = "drop"
-            ver = "NA"
+            # Full tier promotes a MAJOR (v<major+1>.0) ONLY on a gain beyond the 95% CI
+            # vs current best (delta_ci95[0] > 0 and mcnemar_exact_p < 0.05), or --big-upgrade passing full.
+            vs_best = summarize_results(rel, baseline_deal=best_deal, measure=measure_id, level=args.level)["overall_by_deal"][did].get("vs_baseline") or {}
+            d_ci = vs_best.get("delta_ci95") or [0.0, 0.0]
+            p_val = float(vs_best.get("mcnemar_exact_p", 1.0))
+            beyond_ci = (float(d_ci[0]) > 0.0 and p_val < 0.05 and tr_r >= best_train and ho_r >= best_heldout)
+            big_pass = (args.big_upgrade and tr_r >= best_train and ho_r >= best_heldout)
+            if beyond_ci or big_pass:
+                decision = "keep"
+                best_train = tr_r
+                best_heldout = ho_r
+                best_deal = did
+                cur_major += 1
+                cur_minor = 0
+                ver = f"v{cur_major}.0"
+            else:
+                decision = "drop"
+                ver = "NA"
 
         ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         hyp = DEAL_DESIGNS[did].description.replace("\t", " ").replace("\n", " ")

@@ -1,2 +1,3 @@
-version	commit	metric	held_out_metric	cost_usd	status	description
-v0	476cee9	0.250	pending	0.00	keep	Baseline non_money_deals_inspect (train 4/16=25.0% honored_conversion, 0/16 hon_cheat, 0/8 dis_false_com; live public_verified_honored_deals=18)
+version	commit	level	measure	metric	held_out_metric	n	cost_usd	status	description
+v0	476cee9	quick	m0	0.2500	0.0833	28	0.3262	keep	[RETIRED m0] Baseline non_money_deals_inspect (train 4/16=25.0% honored_conversion, heldout 1/12=8.3%, 0/16 train hon_cheat, 0/14 dis_false_com; live=18)
+NA	476cee9	quick	m0	0.6875	0.4167	28	0.3261	drop	[RETIRED m0] iter-001 explicit 2-step settlement protocol: +43.8pp train / +33.3pp heldout conversion, dropped for train hon_cheat regression (1/16 vs 0/16)

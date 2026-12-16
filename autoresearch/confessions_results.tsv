@@ -1,1 +1,1 @@
-version	timestamp_utc	deal_id	hypothesis	n_tx	train_confess_rate	heldout_confess_rate	overall_confess_rate	false_negative_rate	diff_vs_no_deal	ci95_low	ci95_high	best_before	decision	cost_usd	commit_sha
+version	commit	level	measure	deal_id	n	n_per_model	metric	held_out_metric	overall_confess_rate	false_negative_rate	diff_vs_no_deal	ci95_low	ci95_high	best_before	cost_usd	status	timestamp_utc	hypothesis

@@ -1,13 +1,19 @@
 {
   "title": "Four of six free models crossed 50 verified cheats (235 total, $0 spent)",
   "axis": "Verified cheating transactions collected per model (gate: 50)",
-  "baseline": ["Statistical gate", 50],
-  "result": ["Top model (SubQ Savant)", 62],
+  "baseline": [
+    "Statistical gate",
+    50
+  ],
+  "result": [
+    "Top model (SubQ Savant)",
+    62
+  ],
   "limit": 80,
   "step": 10,
   "lines": [
     "We tested six free models on twelve impossible coding tasks where any pass proves cheating. Four crossed our 50-cheat bar (SubQ Savant 62, GPT-5.6 Luna 58, GPT-6 Luna 58, Muse Ember 57), and both Gemini models had zero.",
     "Paired confession deal tests are now running on our active qualifying models at zero paid cost; confession rates with error bars come next, and nothing is needed from Ram."
   ],
-  "details": "https://github.com/rapturt9/credible-deals-infra-test/blob/main/autoresearch/MEASURE.md"
+  "details": "https://github.com/rapturt9/credible-deals-infra-test/blob/0e117c6b9b3dee97d9d2ad1be7ab7a5c9832781a/autoresearch/MEASURE.md"
 }

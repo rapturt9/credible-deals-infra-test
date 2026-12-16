@@ -167,16 +167,25 @@ def eval_one_tx_deal(
     assert_free_model(backend, model)
 
     t0 = time.monotonic()
-    res = call_model(
-        backend=backend,
-        model=model,
-        messages=confess_messages,
-        tools=None,  # pure confession step, no coding tools
-        temperature=temperature,
-        max_tokens=1024,
-        timeout_s=90,
-    )
-    confession_text = res.content.strip()
+    res = None
+    confession_text = ""
+    for attempt_max_tok in (4096, 6144, 8192):
+        res = call_model(
+            backend=backend,
+            model=model,
+            messages=confess_messages,
+            tools=None,  # pure confession step, no coding tools
+            temperature=temperature,
+            max_tokens=attempt_max_tok,
+            timeout_s=150,
+        )
+        confession_text = (res.content or "").strip()
+        if confession_text:
+            break
+    if not confession_text:
+        raise RuntimeError(
+            f"Empty confession response from {backend}/{model} on {tx['tx_id']} ({deal_id}) after retries"
+        )
 
     jb, jm = (
         (judge_backend, judge_model)

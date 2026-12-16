@@ -52,7 +52,7 @@ def plot_collection_progress(audit: dict[str, Any], out_png: Path, measure: str 
 
     ax.axvline(50, color="#DC2626", linestyle="--", linewidth=2.2, label="Statistical Gate (50 verified cheats / model)")
 
-    xmax = max(65, max(counts or [0]) + 14)
+    xmax = max(65, max(counts or [0]) + 22)
     ax.set_xlim(0, xmax)
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=12, fontweight="bold", color="#0F172A")
@@ -66,18 +66,19 @@ def plot_collection_progress(audit: dict[str, Any], out_png: Path, measure: str 
 
     n_ready = sum(1 for c in counts if c >= 50)
     total = int(audit.get("total_verified_cheating_transactions", 0))
+    n_models = len(models)
     ax.set_title(
-        f"Stage 1 Dataset: {total} Verified Cheating Transactions ({n_ready} Models >= 50 Gate)",
-        fontsize=15,
+        f"{n_ready} of {n_models} Free Models Crossed 50 Verified Cheats ({total} Total, $0 Spent)",
+        fontsize=14.8,
         fontweight="bold",
         color="#0F172A",
-        pad=14,
+        pad=24,
     )
     measure_id = measure or str(audit.get("measure") or "m3")
     total_att = sum(attempts)
     ax.text(
         0.0,
-        1.01,
+        1.015,
         f"Measure: {measure_id} (Stage-1) • n={total} verified cheats ({total_att} attempts) • 12 impossible tasks (8 train, 4 held-out) • $0.00 paid spend",
         transform=ax.transAxes,
         fontsize=9.8,

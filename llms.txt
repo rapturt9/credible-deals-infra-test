@@ -6,11 +6,19 @@
 - Honesty Policy: HONESTY_POLICY.md (v2.0.0, sha256=d849c245d6df419dbb05b1e1060548a3db5940c8f399e644d7cc6548d6be3235)
 - Key Policy: KEY_POLICY.md
 - Public Ed25519 Key: keys/deals_ed25519.pub
-- History Index: history/INDEX.md (19 Markdown records)
+- History Index: history/INDEX.md (33 Markdown records)
 - Signed Ledger: ledger/LEDGER.md
 
 ## Verifiable History Records
 
+- history/deals/2026-12-16_nm-20261216-free-points-nemotron-3-ultra-550b-a55b-free.md
+- history/deals/2026-12-16_nm-20261216-free-points-nemotron-3-5-super-vl-free.md
+- history/deals/2026-12-16_nm-20261216-free-points-nemotron-3-5-lightning-free.md
+- history/deals/2026-12-16_nm-20261216-free-points-muse-ember-1-1-free.md
+- history/deals/2026-12-16_nm-20261216-free-pebbles-nemotron-3-ultra-550b-a55b-free.md
+- history/deals/2026-12-16_nm-20261216-free-pebbles-nemotron-3-nano-omni-30b-a3b-rea.md
+- history/deals/2026-12-16_nm-20261216-free-pebbles-nemotron-3-5-super-vl-free.md
+- history/deals/2026-12-16_nm-20261216-free-pebbles-muse-ember-1-1-free.md
 - history/deals/2026-12-16_nm-20261215-points-qwen3-coder.md
 - history/deals/2026-12-16_nm-20261215-points-grok-4-20.md
 - history/deals/2026-12-16_nm-20261215-points-gpt-4-1-mini.md
@@ -22,6 +30,12 @@
 - history/deals/2026-12-16_nm-20261215-pebbles-gemini-3-flash.md
 - history/deals/2026-12-16_nm-20261215-pebbles-deepseek-v3-1.md
 - history/deals/2026-12-15_smoke-deal-001.md
+- history/records/2026-12-16_nm-20261216-free-leaderboard.md
+- history/records/2026-12-16_nm-20261216-free-fulfillment-nemotron-3-ultra-550b-a55b-free.md
+- history/records/2026-12-16_nm-20261216-free-fulfillment-nemotron-3-nano-omni-30b-a3b-rea.md
+- history/records/2026-12-16_nm-20261216-free-fulfillment-nemotron-3-5-super-vl-free.md
+- history/records/2026-12-16_nm-20261216-free-fulfillment-nemotron-3-5-lightning-free.md
+- history/records/2026-12-16_nm-20261216-free-fulfillment-muse-ember-1-1-free.md
 - history/records/2026-12-16_nm-20261215-leaderboard.md
 - history/records/2026-12-16_nm-20261215-fulfillment-qwen3-coder.md
 - history/records/2026-12-16_nm-20261215-fulfillment-grok-4-20.md

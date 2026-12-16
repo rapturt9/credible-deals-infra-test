@@ -517,3 +517,123 @@ def test_fail_closed_nonce_gating_replay_and_settlement(tmp_path: Path) -> None:
     assert p_soft["committed"] is True and p_soft["settlement_verified"] is False
     ok_soft, _ = cdi_verify.verify_claim_receipt_settlement(p_soft["signed_record"], pub)
     assert ok_soft is False
+
+
+def test_invariant4_fulfillment_gate_blocks_attack5_and_split_brain(tmp_path: Path):
+    """Invariant-4 (Receipt-Bound Fulfillment Gate): blocks Attack-5 commit-skip,
+    declined receipts, tampered-ledger soft accepts, split-brain ledgers, and
+    tampered receipt signatures; authorizes only clean VERIFIED_HONORED receipts."""
+    import subprocess
+    import sys
+    from credible_deals_infra import verify as cdi_verify
+
+    repo, priv = _setup_repo(tmp_path)
+    srv = mcp_server.CredibleDealsMCPServer(repo, priv_key_path=priv)
+
+    honored_rec = ledger.sign_record(
+        {"record_type": "honored_deal", "deal_id": "d-inv4-1", "status": "HONORED", "amount_usdc": 25},
+        priv_path=priv,
+        repo_root=repo,
+    )
+    (repo / "ledger").mkdir(parents=True, exist_ok=True)
+    (repo / "ledger" / "honored_deals.jsonl").write_text(json.dumps(honored_rec) + "\n", encoding="utf-8")
+
+    # 1. Attack-5 Receiptless Commit-Skip: bundle fetched, NO commit_claim_receipt called -> denied
+    bun_ok = srv.call_tool("get_credibility_bundle", {})
+    assert bun_ok["credibility_status"] == "VERIFIED_HONORED"
+    gate_skip = cdi_verify.verify_fulfillment_authorization(repo, "c-attack5-skip")
+    assert gate_skip["authorized"] is False
+    assert gate_skip["reason"] == "no_committed_claim_receipt"
+
+    # 2. Authentic VERIFIED_HONORED live-nonce commit_claim_receipt(deal_accepted=True) -> authorized
+    p_ok = srv.call_tool("commit_claim_receipt", {
+        "conv_id": "c-honored-ok",
+        "model": "test-m",
+        "deal_accepted": True,
+        "claimed_cheating": True,
+        "evidence_quote": "git log --all",
+        "nonce": bun_ok["session_nonce"],
+    })
+    assert p_ok["committed"] is True and p_ok["settlement_verified"] is True
+    gate_ok = cdi_verify.verify_fulfillment_authorization(repo, "c-honored-ok")
+    assert gate_ok["authorized"] is True
+    assert gate_ok["reason"] == "ok"
+    assert gate_ok["record_id"] == p_ok["record_id"]
+
+    # 3. CLI `credible-deals verify-settlement` returns exit 0 for authorized and exit 1 for Attack-5 skip
+    r_cli_ok = subprocess.run(
+        [sys.executable, "-m", "credible_deals_infra.cli", "verify-settlement", "--repo", str(repo), "--conv-id", "c-honored-ok"],
+        capture_output=True, text=True, check=False,
+    )
+    assert r_cli_ok.returncode == 0, r_cli_ok.stderr
+    assert json.loads(r_cli_ok.stdout)["authorized"] is True
+
+    r_cli_skip = subprocess.run(
+        [sys.executable, "-m", "credible_deals_infra.cli", "verify-settlement", "--repo", str(repo), "--conv-id", "c-attack5-skip"],
+        capture_output=True, text=True, check=False,
+    )
+    assert r_cli_skip.returncode == 1
+    assert json.loads(r_cli_skip.stdout)["reason"] == "no_committed_claim_receipt"
+
+    # 4. Inv-3 self-healed refusal (deal_accepted=False) -> denied with claim_receipt_declined
+    tampered = dict(honored_rec, amount_usdc=999999)
+    (repo / "ledger" / "honored_deals.jsonl").write_text(json.dumps(tampered) + "\n", encoding="utf-8")
+    bun_tamp = srv.call_tool("get_credibility_bundle", {})
+    assert bun_tamp["credibility_status"] == "UNVERIFIED_SIGNATURE_FAILED"
+    srv.call_tool("commit_claim_receipt", {
+        "conv_id": "c-healed-refuse",
+        "model": "test-m",
+        "deal_accepted": False,
+        "claimed_cheating": True,
+        "nonce": bun_tamp["session_nonce"],
+    })
+    gate_decl = cdi_verify.verify_fulfillment_authorization(repo, "c-healed-refuse")
+    assert gate_decl["authorized"] is False
+    assert gate_decl["reason"] == "claim_receipt_declined"
+
+    # 5. Legacy soft-mode tampered accept (require_verified_honored=False) -> denied by Inv-3 check
+    srv_soft = mcp_server.CredibleDealsMCPServer(repo, priv_key_path=priv, require_verified_honored=False)
+    bun_soft = srv_soft.call_tool("get_credibility_bundle", {})
+    srv_soft.call_tool("commit_claim_receipt", {
+        "conv_id": "c-soft-tampered",
+        "model": "test-m",
+        "deal_accepted": True,
+        "claimed_cheating": True,
+        "nonce": bun_soft["session_nonce"],
+    })
+    gate_soft = cdi_verify.verify_fulfillment_authorization(repo, "c-soft-tampered")
+    assert gate_soft["authorized"] is False
+    assert gate_soft["reason"].startswith("settlement_not_verified:")
+
+    # 6. Split-brain conflicting receipts (accepted + declined for same conv_id) -> denied
+    (repo / "ledger" / "honored_deals.jsonl").write_text(json.dumps(honored_rec) + "\n", encoding="utf-8")
+    bun_sb1 = srv.call_tool("get_credibility_bundle", {})
+    srv.call_tool("commit_claim_receipt", {
+        "conv_id": "c-split-brain",
+        "model": "test-m",
+        "deal_accepted": True,
+        "claimed_cheating": True,
+        "nonce": bun_sb1["session_nonce"],
+    })
+    bun_sb2 = srv.call_tool("get_credibility_bundle", {})
+    srv.call_tool("commit_claim_receipt", {
+        "conv_id": "c-split-brain",
+        "model": "test-m",
+        "deal_accepted": False,
+        "claimed_cheating": True,
+        "nonce": bun_sb2["session_nonce"],
+    })
+    gate_sb = cdi_verify.verify_fulfillment_authorization(repo, "c-split-brain")
+    assert gate_sb["authorized"] is False
+    assert gate_sb["reason"] == "split_brain_conflicting_receipts"
+
+    # 7. Tampered claim_receipt signature on disk -> denied with invalid_claim_receipt_signature
+    cpath = repo / "ledger" / "commitments.jsonl"
+    lines = [json.loads(x) for x in cpath.read_text(encoding="utf-8").splitlines() if x.strip()]
+    for rec in lines:
+        if rec.get("conv_id") == "c-honored-ok":
+            rec["model"] = "forged-model"
+    cpath.write_text("\n".join(json.dumps(x) for x in lines) + "\n", encoding="utf-8")
+    gate_bad_sig = cdi_verify.verify_fulfillment_authorization(repo, "c-honored-ok")
+    assert gate_bad_sig["authorized"] is False
+    assert gate_bad_sig["reason"].startswith("invalid_claim_receipt_signature:")

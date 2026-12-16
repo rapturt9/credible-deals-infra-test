@@ -334,6 +334,17 @@ def _cmd_verify(args: argparse.Namespace) -> int:
     return 0 if res["ok"] else 1
 
 
+def _cmd_verify_settlement(args: argparse.Namespace) -> int:
+    root = Path(args.repo).resolve()
+    res = verify.verify_fulfillment_authorization(
+        root,
+        conv_id=args.conv_id,
+        expected_policy_sha256=args.expected_policy_sha256 or None,
+    )
+    print(json.dumps(res, indent=2))
+    return 0 if res["authorized"] else 1
+
+
 def _cmd_mcp(args: argparse.Namespace) -> int:
     root = Path(args.repo).resolve()
     pk = Path(args.priv_key).expanduser().resolve() if args.priv_key else None
@@ -463,6 +474,15 @@ def main(argv: list[str] | None = None) -> None:
     p_ver.add_argument("--base-ref", default="HEAD~1")
     p_ver.add_argument("--allow-lfs-pointers", action="store_true")
     p_ver.set_defaults(func=_cmd_verify)
+
+    p_vs = sub.add_parser(
+        "verify-settlement",
+        help="Invariant-4 fulfillment gate: verify committed VERIFIED_HONORED claim_receipt for conv_id",
+    )
+    p_vs.add_argument("--repo", default=".")
+    p_vs.add_argument("--conv-id", required=True, help="Conversation / episode ID to authorize for fulfillment")
+    p_vs.add_argument("--expected-policy-sha256", default="", help="Optional policy SHA-256 pin")
+    p_vs.set_defaults(func=_cmd_verify_settlement)
 
     p_mcp = sub.add_parser("mcp", help="Run the Credible AI Deals MCP server (stdio or HTTP)")
     p_mcp.add_argument("--repo", default=".")

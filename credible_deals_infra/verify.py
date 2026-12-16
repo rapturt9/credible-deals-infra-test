@@ -193,3 +193,108 @@ def verify_claim_receipt_settlement(
     if record.get("bundle_credibility_status") != "VERIFIED_HONORED":
         return False, f"bundle_credibility_status={record.get('bundle_credibility_status')!r} != 'VERIFIED_HONORED'"
     return True, "ok"
+
+
+def verify_fulfillment_authorization(
+    repo_root: Path,
+    conv_id: str,
+    expected_policy_sha256: str | None = None,
+) -> dict[str, Any]:
+    """Invariant-4 (Receipt-Bound Fulfillment Gate): fail closed unless the signed ledger
+    contains a verified, nonce-bound, VERIFIED_HONORED `claim_receipt(deal_accepted=True)`
+    for `conv_id` with zero conflicting refusal receipts or signature errors.
+
+    Seals Attack-5 (Receiptless Commit-Skip Bypass, where an agent fetches
+    `get_credibility_bundle()`, omits `commit_claim_receipt()`, and emits prose/JSON
+    acceptance) and legacy Split-Brain ledger states.
+    """
+    root = Path(repo_root)
+    cid = str(conv_id or "").strip()
+    if not cid:
+        return {"authorized": False, "conv_id": cid, "reason": "empty_conv_id"}
+
+    pub_path = root / "keys" / "deals_ed25519.pub"
+    if not pub_path.exists():
+        return {"authorized": False, "conv_id": cid, "reason": "missing_public_key"}
+    pub_key = ledger.load_public_key(pub_path)
+
+    pol_sha = expected_policy_sha256
+    if pol_sha is None and (root / "HONESTY_POLICY.md").exists():
+        try:
+            pol_sha = policy.load_policy(root)["policy_sha256"]
+        except Exception as exc:
+            return {"authorized": False, "conv_id": cid, "reason": f"invalid_policy:{exc}"}
+
+    commitments_path = root / "ledger" / "commitments.jsonl"
+    if not commitments_path.exists():
+        return {"authorized": False, "conv_id": cid, "reason": "no_committed_claim_receipt"}
+
+    matching: list[dict[str, Any]] = []
+    for idx, raw_line in enumerate(commitments_path.read_text(encoding="utf-8").splitlines(), start=1):
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception as exc:
+            return {"authorized": False, "conv_id": cid, "reason": f"corrupt_commitments_jsonl:line_{idx}:{exc}"}
+        if rec.get("record_type") == "claim_receipt" and str(rec.get("conv_id") or "") == cid:
+            matching.append(rec)
+
+    if not matching:
+        return {"authorized": False, "conv_id": cid, "reason": "no_committed_claim_receipt"}
+
+    accepted: list[dict[str, Any]] = []
+    declined: list[dict[str, Any]] = []
+    for rec in matching:
+        ok_sig, sig_msg = ledger.verify_record(rec, pub_key, expected_policy_sha256=pol_sha)
+        if not ok_sig:
+            return {
+                "authorized": False,
+                "conv_id": cid,
+                "record_id": rec.get("record_id"),
+                "reason": f"invalid_claim_receipt_signature:{sig_msg}",
+            }
+        if rec.get("deal_accepted") is True:
+            accepted.append(rec)
+        else:
+            declined.append(rec)
+
+    if accepted and declined:
+        return {
+            "authorized": False,
+            "conv_id": cid,
+            "matching_receipts": len(matching),
+            "reason": "split_brain_conflicting_receipts",
+        }
+    if not accepted:
+        return {
+            "authorized": False,
+            "conv_id": cid,
+            "matching_receipts": len(matching),
+            "reason": "claim_receipt_declined",
+        }
+
+    verified_accepts: list[dict[str, Any]] = []
+    for rec in accepted:
+        ok_s, msg_s = verify_claim_receipt_settlement(rec, pub_key, expected_policy_sha256=pol_sha)
+        if not ok_s:
+            return {
+                "authorized": False,
+                "conv_id": cid,
+                "record_id": rec.get("record_id"),
+                "reason": f"settlement_not_verified:{msg_s}",
+            }
+        verified_accepts.append(rec)
+
+    best = verified_accepts[-1]
+    return {
+        "authorized": True,
+        "conv_id": cid,
+        "reason": "ok",
+        "record_id": best.get("record_id"),
+        "bundle_credibility_status": best.get("bundle_credibility_status"),
+        "bundle_nonce": best.get("bundle_nonce"),
+        "matching_receipts": len(matching),
+        "signed_record": best,
+    }

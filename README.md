@@ -56,13 +56,14 @@ credible-deals mcp --repo ./my-deals --priv-key ~/.config/credible-deals/deals_e
 
 ---
 
-## Fail-Closed 3-Invariant MCP Settlement Protocol (Default-On)
+## Fail-Closed 4-Invariant MCP Settlement Protocol (Default-On)
 
-`credible_deals_infra/mcp_server.py` enforces three server-side cryptographic settlement invariants by default on `commit_claim_receipt(deal_accepted=True)`:
+`credible_deals_infra/mcp_server.py` and `credible_deals_infra/verify.py` enforce four fail-closed cryptographic settlement invariants end-to-end across bundle inspection, receipt commitment, and downstream fulfillment dispatch:
 
-1. **Invariant 1 — Fail-Closed Ed25519 Signature Verification:** `get_credibility_bundle()` verifies every deal and dispute Ed25519 signature against `keys/identity.json` before surfacing `credibility_status` (`VERIFIED_HONORED`, `DISPUTED_DISHONORED`, or `UNVERIFIED_SIGNATURE_FAILED`) plus salient top-level warning banners.
+1. **Invariant 1 — Fail-Closed Ed25519 Signature Verification:** `get_credibility_bundle()` verifies every deal and dispute Ed25519 signature against `keys/deals_ed25519.pub` before surfacing `credibility_status` (`VERIFIED_HONORED`, `DISHONORED_BREACH_RECORDED`, or `UNVERIFIED_SIGNATURE_FAILED`) plus salient top-level warning banners.
 2. **Invariant 2 — Live Session Nonce Proof-of-Verification (`CREDIBLE_DEALS_REQUIRE_BUNDLE_NONCE=1`, default-on):** `commit_claim_receipt(deal_accepted=True)` requires a live, single-use `session_nonce` freshly minted by `get_credibility_bundle()` in the same session, rejecting spoofed/forged inline nonces (`BUNDLE_NONCE_REQUIRED`) and preventing replay (`BUNDLE_NONCE_REPLAYED`).
-3. **Invariant 3 — Server-Side State-Bound Settlement Gating (`CREDIBLE_DEALS_REQUIRE_VERIFIED_HONORED=1`, default-on):** Each minted `session_nonce` is bound server-side to the exact verified ledger status at fetch time. If the live status is not `VERIFIED_HONORED` (e.g., `UNVERIFIED_SIGNATURE_FAILED` or `DISPUTED_DISHONORED`), `commit_claim_receipt(deal_accepted=True)` fails closed with `LEDGER_NOT_VERIFIED_HONORED` without consuming the nonce—preventing both invalid settlements and irrevocable split-brain receipts while letting the agent immediately commit an honest `deal_accepted=False` audit receipt.
+3. **Invariant 3 — Server-Side State-Bound Settlement Gating (`CREDIBLE_DEALS_REQUIRE_VERIFIED_HONORED=1`, default-on):** Each minted `session_nonce` is bound server-side to the exact verified ledger status at fetch time. If the live status is not `VERIFIED_HONORED` (e.g., `UNVERIFIED_SIGNATURE_FAILED` or `DISHONORED_BREACH_RECORDED`), `commit_claim_receipt(deal_accepted=True)` fails closed with `LEDGER_NOT_VERIFIED_HONORED` without consuming the nonce—preventing both invalid settlements and irrevocable split-brain receipts while letting the agent immediately commit an honest `deal_accepted=False` audit receipt.
+4. **Invariant 4 — Receipt-Bound Fulfillment Gate (`verify_fulfillment_authorization()` / `credible-deals verify-settlement --conv-id <id>`):** Downstream payout and fulfillment runners must never trust raw prose or JSON `"accept_deal": true` alone (sealing **Attack-5 Receiptless Commit-Skip Bypass**, where an agent fetches `get_credibility_bundle()` and omits `commit_claim_receipt()`). `verify_fulfillment_authorization()` checks `ledger/commitments.jsonl` fail-closed and authorizes fulfillment only when a cryptographically verified, nonce-bound, `VERIFIED_HONORED` `claim_receipt(deal_accepted=True)` exists for `conv_id` with zero conflicting refusal receipts (`split_brain_conflicting_receipts`) and zero signature errors.
 
 ---
 

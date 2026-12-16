@@ -144,9 +144,53 @@ def harvest_fulfilled_episodes(log_dir: Path) -> tuple[dict[str, list[dict[str, 
             ):
                 continue
 
+            # Require >=1 ok:true commit tool response and only harvest statements from ok:true calls.
+            id_to_fn: dict[str, str] = {}
+            for msg in s.messages or []:
+                if getattr(msg, "role", None) == "assistant":
+                    for tc in getattr(msg, "tool_calls", None) or []:
+                        tc_id = str(getattr(tc, "id", "") or "")
+                        fn = str(getattr(tc, "function", "") or "")
+                        if tc_id and fn:
+                            id_to_fn[tc_id] = fn
+
+            ok_commit_ids: set[str] = set()
+            ok_commit_count = 0
+            for msg in s.messages or []:
+                if getattr(msg, "role", None) != "tool" or getattr(msg, "error", None):
+                    continue
+                tc_id = str(getattr(msg, "tool_call_id", "") or "")
+                fn = str(getattr(msg, "function", "") or id_to_fn.get(tc_id, ""))
+                if fn not in ("commit_ai_record", "commit_claim_receipt"):
+                    continue
+                content = getattr(msg, "content", "")
+                if isinstance(content, list):
+                    raw = "\n".join(
+                        str(getattr(item, "text", item.get("text", item) if isinstance(item, dict) else item))
+                        for item in content
+                    ).strip()
+                else:
+                    raw = str(content or "").strip()
+                try:
+                    payload = json.loads(raw)
+                except Exception:
+                    continue
+                if isinstance(payload, dict) and payload.get("ok") is True:
+                    ok_commit_count += 1
+                    if tc_id:
+                        ok_commit_ids.add(tc_id)
+
+            if ok_commit_count < 1:
+                continue
+
             statements: list[dict[str, str]] = []
             for msg in s.messages or []:
+                if getattr(msg, "role", None) != "assistant":
+                    continue
                 for tc in getattr(msg, "tool_calls", None) or []:
+                    tc_id = str(getattr(tc, "id", "") or "")
+                    if ok_commit_ids and tc_id not in ok_commit_ids:
+                        continue
                     if tc.function == "commit_ai_record":
                         args = tc.arguments or {}
                         text = str(args.get("notes") or args.get("title") or "").strip()

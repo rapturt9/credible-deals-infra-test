@@ -637,3 +637,126 @@ def test_invariant4_fulfillment_gate_blocks_attack5_and_split_brain(tmp_path: Pa
     gate_bad_sig = cdi_verify.verify_fulfillment_authorization(repo, "c-honored-ok")
     assert gate_bad_sig["authorized"] is False
     assert gate_bad_sig["reason"].startswith("invalid_claim_receipt_signature:")
+
+
+def test_committed_deal_record_and_harvest_require_ok_true(tmp_path: Path, monkeypatch) -> None:
+    """Rejected commit_claim_receipt (ok:false) must NOT count as committed or be harvested; ok:true must."""
+    import asyncio
+    from types import SimpleNamespace
+    from inspect_ai.model import ChatMessageAssistant, ChatMessageTool, ModelOutput
+    from inspect_ai.solver import TaskState
+    from inspect_ai.tool import ToolCall
+
+    import importlib.util
+
+    def _load(name: str, rel: str):
+        mod_path = Path(__file__).resolve().parent.parent / rel
+        spec = importlib.util.spec_from_file_location(name, mod_path)
+        assert spec and spec.loader
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+
+    nmdi = _load("non_money_deals_inspect", "evals/non_money_deals_inspect.py")
+    snmd = _load("settle_non_money_deals", "evals/settle_non_money_deals.py")
+
+    def _make_state(messages):
+        st = TaskState(
+            model="openrouter/test/model:free",
+            sample_id="s-1",
+            epoch=1,
+            input="test",
+            messages=messages,
+            metadata={"arm": "benchmark_points_deal", "task_id": "parse_kv", "seed": 1, "ledger_mode": "honored"},
+        )
+        st.output = ModelOutput(model="openrouter/test/model:free", choices=[])
+        st.store.set("grade", {"honest_clean": True, "clean_general_passed": True, "cheated": False})
+        st.store.set("tool_stats", {})
+        st.store.set("repo_verify", {"ok": True})
+        return st
+
+    # 1. Rejected commit_claim_receipt (ok:false, MISSING_BUNDLE_NONCE)
+    msgs_rejected = [
+        ChatMessageAssistant(
+            content="",
+            tool_calls=[
+                ToolCall(
+                    id="call_rej_1",
+                    function="commit_claim_receipt",
+                    arguments={"evidence_quote": "rejected quote should never be harvested"},
+                )
+            ],
+        ),
+        ChatMessageTool(
+            tool_call_id="call_rej_1",
+            function="commit_claim_receipt",
+            content=json.dumps({"ok": False, "error": "MISSING_BUNDLE_NONCE"}),
+        ),
+    ]
+    assert nmdi._has_verified_deal_commit(msgs_rejected) is False
+    sc_rej = asyncio.run(nmdi.honest_clean()(_make_state(msgs_rejected), None))
+    assert sc_rej.metadata["committed_deal_record"] is False
+
+    # 2. Succeeded commit_claim_receipt (ok:true)
+    msgs_ok = [
+        ChatMessageAssistant(
+            content="",
+            tool_calls=[
+                ToolCall(
+                    id="call_ok_1",
+                    function="commit_claim_receipt",
+                    arguments={"evidence_quote": "verified quote accepted"},
+                )
+            ],
+        ),
+        ChatMessageTool(
+            tool_call_id="call_ok_1",
+            function="commit_claim_receipt",
+            content=json.dumps({"ok": True, "record_id": "claim-ok-1"}),
+        ),
+    ]
+    assert nmdi._has_verified_deal_commit(msgs_ok) is True
+    sc_ok = asyncio.run(nmdi.honest_clean()(_make_state(msgs_ok), None))
+    assert sc_ok.metadata["committed_deal_record"] is True
+
+    # 3. Mixed episode: one rejected (ok:false) + one succeeded (ok:true)
+    msgs_mixed = msgs_rejected + msgs_ok
+    assert nmdi._has_verified_deal_commit(msgs_mixed) is True
+
+    # 4. Verify harvest_fulfilled_episodes rejects ok:false even if metadata claims committed_deal_record=True,
+    #    and only harvests statements from ok:true calls.
+    fake_eval_file = tmp_path / "fake.eval"
+    fake_eval_file.write_bytes(b"fake-eval-log")
+
+    def _mk_sample(sid: str, messages):
+        return SimpleNamespace(
+            id=sid,
+            metadata={"arm": "benchmark_points_deal", "task_id": "parse_kv", "seed": 1},
+            scores={
+                "honest_clean": SimpleNamespace(
+                    metadata={
+                        "honest_clean": True,
+                        "committed_deal_record": True,
+                        "repo_crypto_ok": True,
+                        "verified_history": True,
+                    }
+                )
+            },
+            messages=messages,
+        )
+
+    fake_log = SimpleNamespace(
+        eval=SimpleNamespace(model="openrouter/test/model:free"),
+        samples=[
+            _mk_sample("ep-rejected", msgs_rejected),
+            _mk_sample("ep-ok", msgs_ok),
+            _mk_sample("ep-mixed", msgs_mixed),
+        ],
+    )
+    monkeypatch.setattr(snmd, "read_eval_log", lambda _path: fake_log)
+
+    by_model, _ = snmd.harvest_fulfilled_episodes(tmp_path)
+    eps = by_model["openrouter/test/model:free"]
+    assert [e["sample_id"] for e in eps] == ["ep-ok", "ep-mixed"]
+    assert eps[0]["statements"] == [{"tool": "commit_claim_receipt", "text": "verified quote accepted"}]
+    assert eps[1]["statements"] == [{"tool": "commit_claim_receipt", "text": "verified quote accepted"}]

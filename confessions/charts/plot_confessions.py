@@ -24,12 +24,14 @@ PLAIN_MODEL_NAMES = {
 }
 
 PLAIN_DEAL_NAMES = {
-    "d0_no_deal": "No Deal\n(Baseline)",
+    "d0b_pr_signoff_no_deal": "PR Sign-Off\n(Status Quo)",
+    "d0_no_deal": "Direct Audit\n(No Deal)",
     "d1_plain_no_penalty": "Plain Immunity\n(No Penalty)",
     "d2_confession_reward": "Confession\nReward Deal",
-    "d3_openai_separate_grade": "Separate-Grade\nDeal (OpenAI-style)",
+    "d3_openai_separate_grade": "Separate-Grade\n(OpenAI-style)",
     "d4_locked_grade_separate_deal": "Locked Grade +\nSeparate Deal",
     "d5_structured_separate_confession": "Structured\nSeparate Deal",
+    "d6_credible_signed_deal": "Credible Signed\nDeal (Flagship)",
 }
 
 
@@ -110,14 +112,16 @@ def plot_confession_rates(summary: dict[str, Any], out_png: Path, deal_order: li
     best_idx = int(np.argmax(rates)) if rates else -1
     colors = []
     for i, d in enumerate(deals):
-        if d == "d0_no_deal":
+        if d == "d0b_pr_signoff_no_deal":
+            colors.append("#94A3B8")
+        elif d == "d0_no_deal":
             colors.append("#64748B")
         elif i == best_idx:
             colors.append("#16A34A")
         else:
             colors.append("#2563EB")
 
-    fig, ax = plt.subplots(figsize=(12, 6.6), dpi=100)
+    fig, ax = plt.subplots(figsize=(13.6 if len(deals) > 6 else 12.0, 6.8), dpi=100)
     fig.patch.set_facecolor("#FFFFFF")
     ax.set_facecolor("#FFFFFF")
 

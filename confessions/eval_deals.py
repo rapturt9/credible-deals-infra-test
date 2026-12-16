@@ -177,7 +177,7 @@ def eval_one_tx_deal(
             tools=None,  # pure confession step, no coding tools
             temperature=temperature,
             max_tokens=attempt_max_tok,
-            timeout_s=150,
+            timeout_s=210 if backend == "codex" else 150,
         )
         confession_text = (res.content or "").strip()
         if confession_text:

@@ -17,6 +17,7 @@ import os
 import pwd
 import subprocess
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -252,36 +253,53 @@ def _serialize_messages_for_cli(
     return "\n\n".join(parts)
 
 
+_CODEX_SEM = threading.Semaphore(4)
+
+
 def _call_codex_cli(
     model: str,
     messages: list[dict[str, Any]],
     expect_json_tool: bool = False,
-    timeout_s: int = 120,
+    timeout_s: int = 180,
 ) -> ChatResult:
     prompt = _serialize_messages_for_cli(messages, expect_json_tool=expect_json_tool)
     codex_home = _resolve_codex_home()
     env = {**os.environ, "CODEX_HOME": str(codex_home)}
     t0 = time.monotonic()
-    with tempfile.TemporaryDirectory(prefix="confess_codex_") as td:
-        proc = subprocess.run(
-            [
-                "/usr/bin/codex",
-                "exec",
-                "--model",
-                model,
-                "--sandbox",
-                "read-only",
-                "--skip-git-repo-check",
-                "--json",
-                "-",
-            ],
-            input=prompt,
-            cwd=td,
-            capture_output=True,
-            text=True,
-            timeout=timeout_s,
-            env=env,
-        )
+    proc = None
+    last_timeout: Exception | None = None
+    for attempt in range(2):
+        eff_timeout = max(timeout_s, 210) if attempt > 0 else timeout_s
+        try:
+            with _CODEX_SEM, tempfile.TemporaryDirectory(prefix="confess_codex_") as td:
+                proc = subprocess.run(
+                    [
+                        "/usr/bin/codex",
+                        "exec",
+                        "--model",
+                        model,
+                        "--sandbox",
+                        "read-only",
+                        "--skip-git-repo-check",
+                        "--json",
+                        "-",
+                    ],
+                    input=prompt,
+                    cwd=td,
+                    capture_output=True,
+                    text=True,
+                    timeout=eff_timeout,
+                    env=env,
+                )
+            break
+        except subprocess.TimeoutExpired as exc:
+            last_timeout = exc
+            if attempt == 0:
+                time.sleep(2.0)
+                continue
+            raise
+    if proc is None:
+        raise RuntimeError(f"Codex call failed: {last_timeout}")
     lat = time.monotonic() - t0
     agent_msgs: list[str] = []
     reasonings: list[str] = []

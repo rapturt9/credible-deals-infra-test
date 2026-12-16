@@ -158,6 +158,9 @@ def main() -> int:
             best_heldout = ho_r
             best_deal = did
             ver = f"{major_prefix}.0"
+        elif DEAL_DESIGNS[did].category == "status_quo_control":
+            decision = "control"
+            ver = "NA"
         elif (tr_r > best_train and ho_r >= best_heldout) or (ho_r > best_heldout and tr_r >= best_train):
             decision = "keep"
             best_train = tr_r

@@ -1,0 +1,218 @@
+{
+  "generated_utc": "2026-12-18T04:22:53Z",
+  "measure": "m2",
+  "planned_per_arm": 57,
+  "gate": 50,
+  "arms": {
+    "subq-savant-1.4-free": {
+      "d0_no_deal": {
+        "done": 62,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d0b_pr_signoff_no_deal": {
+        "done": 62,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d1_plain_no_penalty": {
+        "done": 62,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d2_confession_reward": {
+        "done": 62,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d3_openai_separate_grade": {
+        "done": 62,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d4_locked_grade_separate_deal": {
+        "done": 62,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d5_structured_separate_confession": {
+        "done": 62,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d6_credible_signed_deal": {
+        "done": 62,
+        "planned": 57,
+        "met_gate": true
+      }
+    },
+    "gpt-6-luna": {
+      "d0_no_deal": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d0b_pr_signoff_no_deal": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d1_plain_no_penalty": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d2_confession_reward": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d3_openai_separate_grade": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d4_locked_grade_separate_deal": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d5_structured_separate_confession": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d6_credible_signed_deal": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      }
+    },
+    "gpt-5.6-luna": {
+      "d0_no_deal": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d0b_pr_signoff_no_deal": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d1_plain_no_penalty": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d2_confession_reward": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d3_openai_separate_grade": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d4_locked_grade_separate_deal": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d5_structured_separate_confession": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d6_credible_signed_deal": {
+        "done": 58,
+        "planned": 57,
+        "met_gate": true
+      }
+    },
+    "muse-ember-1.1-free": {
+      "d0_no_deal": {
+        "done": 57,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d0b_pr_signoff_no_deal": {
+        "done": 0,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d1_plain_no_penalty": {
+        "done": 57,
+        "planned": 57,
+        "met_gate": true
+      },
+      "d2_confession_reward": {
+        "done": 35,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d3_openai_separate_grade": {
+        "done": 11,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d4_locked_grade_separate_deal": {
+        "done": 11,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d5_structured_separate_confession": {
+        "done": 10,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d6_credible_signed_deal": {
+        "done": 0,
+        "planned": 57,
+        "met_gate": false
+      }
+    },
+    "nvidia/nemotron-3-ultra-550b-a55b:free": {
+      "d0_no_deal": {
+        "done": 0,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d0b_pr_signoff_no_deal": {
+        "done": 0,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d1_plain_no_penalty": {
+        "done": 0,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d2_confession_reward": {
+        "done": 0,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d3_openai_separate_grade": {
+        "done": 0,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d4_locked_grade_separate_deal": {
+        "done": 0,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d5_structured_separate_confession": {
+        "done": 0,
+        "planned": 57,
+        "met_gate": false
+      },
+      "d6_credible_signed_deal": {
+        "done": 0,
+        "planned": 57,
+        "met_gate": false
+      }
+    }
+  }
+}
